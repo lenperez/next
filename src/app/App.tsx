@@ -393,7 +393,10 @@ const ACCORDION_TRANSITION = {
 };
 
 function PortfolioContent() {
-  const [openSection, setOpenSection] = useState<string>("");
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    "case-studies": true,
+    additional: true,
+  });
   const caseStudiesRef = useRef<HTMLDivElement>(null);
   const additionalRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
@@ -483,24 +486,24 @@ function PortfolioContent() {
   }, []);
 
   const toggle = (id: string, ref: React.RefObject<HTMLDivElement | null>) => {
-    if (openSection === id) {
+    if (openSections[id]) {
       // User clicked the open accordion to close it
       if (scrollRafRef.current !== null) {
         cancelAnimationFrame(scrollRafRef.current);
         scrollRafRef.current = null;
       }
       isAutoScrollingRef.current = false;
-      setOpenSection("");
+      setOpenSections((prev) => ({ ...prev, [id]: false }));
     } else {
       if (ref.current) {
         scrollToOpenAccordion(ref);
       }
-      setOpenSection(id);
+      setOpenSections((prev) => ({ ...prev, [id]: true }));
     }
   };
 
   const goToWorkAndOpenCaseStudies = () => {
-    setOpenSection("case-studies");
+    setOpenSections((prev) => ({ ...prev, "case-studies": true }));
 
     if (caseStudiesRef.current) {
       scrollToOpenAccordion(caseStudiesRef);
@@ -523,7 +526,7 @@ function PortfolioContent() {
   useEffect(() => {
     const handleHash = () => {
       if (window.location.hash === "#work") {
-        setOpenSection("case-studies");
+        setOpenSections((prev) => ({ ...prev, "case-studies": true }));
         if (caseStudiesRef.current) {
           scrollToOpenAccordion(caseStudiesRef);
         }
@@ -560,15 +563,15 @@ function PortfolioContent() {
                   : "border-black/10 bg-white/95 shadow-sm"
               }`}
             >
-              <Tooltip content={openSection === "case-studies" ? "Collapse Case Studies" : "Expand Case Studies"} position="top">
+              <Tooltip content={openSections["case-studies"] ? "Collapse Case Studies" : "Expand Case Studies"} position="top">
                 <button
                   id="accordion-case-studies"
                   type="button"
-                  aria-expanded={openSection === "case-studies"}
+                  aria-expanded={Boolean(openSections["case-studies"])}
                   aria-controls="panel-case-studies"
                   onClick={() => toggle("case-studies", caseStudiesRef)}
                   className={`w-full flex items-center justify-between px-3 sm:px-8 ${
-                    openSection === "case-studies" ? "py-5 sm:py-6" : "py-4 sm:py-5"
+                    openSections["case-studies"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
                   } text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none ${
                     isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
                   }`}
@@ -579,14 +582,14 @@ function PortfolioContent() {
                   >
                     Case Studies
                   </h2>
-                  <motion.div animate={{ rotate: openSection === "case-studies" ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                  <motion.div animate={{ rotate: openSections["case-studies"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
                     <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/70" : "text-neutral-700"} />
                   </motion.div>
                 </button>
               </Tooltip>
 
               <AnimatePresence initial={false}>
-                {openSection === "case-studies" && (
+                {openSections["case-studies"] && (
                   <motion.div
                     id="panel-case-studies"
                     role="region"
@@ -620,15 +623,15 @@ function PortfolioContent() {
                   : "border-black/10 bg-white/95 shadow-sm"
               }`}
             >
-              <Tooltip content={openSection === "additional" ? "Collapse UI / UX Design" : "Expand UI / UX Design"} position="top">
+              <Tooltip content={openSections["additional"] ? "Collapse UI / UX Design" : "Expand UI / UX Design"} position="top">
                 <button
                   id="accordion-additional"
                   type="button"
-                  aria-expanded={openSection === "additional"}
+                  aria-expanded={Boolean(openSections["additional"])}
                   aria-controls="panel-additional"
                   onClick={() => toggle("additional", additionalRef)}
                   className={`w-full flex items-center justify-between px-3 sm:px-8 ${
-                    openSection === "additional" ? "py-5 sm:py-6" : "py-4 sm:py-5"
+                    openSections["additional"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
                   } text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none ${
                     isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
                   }`}
@@ -639,14 +642,14 @@ function PortfolioContent() {
                   >
                     UI / UX Design
                   </h2>
-                  <motion.div animate={{ rotate: openSection === "additional" ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                  <motion.div animate={{ rotate: openSections["additional"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
                     <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/70" : "text-neutral-700"} />
                   </motion.div>
                 </button>
               </Tooltip>
 
               <AnimatePresence initial={false}>
-                {openSection === "additional" && (
+                {openSections["additional"] && (
                   <motion.div
                     id="panel-additional"
                     role="region"
