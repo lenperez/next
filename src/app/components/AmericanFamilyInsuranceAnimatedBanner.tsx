@@ -4,8 +4,14 @@ export function AmericanFamilyInsuranceAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#173d72]">
+    <div
+      role="img"
+      aria-label="Animated preview of the American Family Insurance coverage assessment interactive web experience"
+      className="w-full h-full relative overflow-hidden bg-[#173d72]"
+    >
       <svg
+        aria-hidden="true"
+        focusable="false"
         xmlns="http://www.w3.org/2000/svg"
         xmlnsXlink="http://www.w3.org/1999/xlink"
         viewBox="0 0 1600 1000"

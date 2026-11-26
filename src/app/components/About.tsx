@@ -46,7 +46,7 @@ export function About() {
   const [currentImage] = useState<string>(() => getNextAboutImage());
 
   return (
-    <section id="about" aria-labelledby="about-heading" className="py-28 px-4 sm:px-7 relative" style={{ zIndex: 1 }}>
+    <section id="about" aria-labelledby="about-heading" className="py-28 px-4 sm:px-7 relative scroll-mt-24" style={{ zIndex: 1 }}>
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -70,12 +70,13 @@ export function About() {
               >
                 <ImageWithFallback
                   src={currentImage}
-                  alt="Len Perez — Product & UX Designer"
+                  alt="Childhood school portrait of Len Perez"
                   className="w-full h-full object-cover object-center"
                 />
               </div>
               <h2
                 id="about-heading"
+                tabIndex={-1}
                 className={`${isDark ? "text-white" : "text-neutral-900"} transition-colors`}
                 style={{ fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.18 }}
               >

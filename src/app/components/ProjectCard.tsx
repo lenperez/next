@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "motion/react";
-import { ArrowUpRight, ChevronDown, X, Image as ImageIcon, ZoomIn } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, X, Image as ImageIcon, ZoomIn } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { PurchasingPlatformAnimatedBanner } from "./PurchasingPlatformAnimatedBanner";
 import { GraingerAnimatedBanner } from "./GraingerAnimatedBanner";
@@ -38,11 +38,15 @@ interface ProjectCardProps {
   index: number;
 }
 
-interface LightboxData {
+interface LightboxItem {
+  stepLabel: string;
   src: string;
   alt: string;
   title: string;
 }
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Grainger Card Thumbnail Blue Background & Architectural Grid style
 const graingerStepBgStyle: React.CSSProperties = {
@@ -57,6 +61,19 @@ const graingerStepBgStyle: React.CSSProperties = {
   backgroundPosition: "0 0, 0 0, 0 0, 0 0",
 };
 
+function setElementInert(el: HTMLElement | null, inert: boolean) {
+  if (!el) return;
+  const inertEl = el as HTMLElement & { inert: boolean };
+  if ("inert" in inertEl) {
+    inertEl.inert = inert;
+  }
+  if (inert) {
+    el.setAttribute("aria-hidden", "true");
+  } else {
+    el.removeAttribute("aria-hidden");
+  }
+}
+
 function ProcessModal({
   project,
   onClose,
@@ -67,10 +84,58 @@ function ProcessModal({
   triggerElement: HTMLElement | null;
 }) {
   const { isDark } = useTheme();
+  const modalBackdropRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const [lightboxImage, setLightboxImage] = useState<LightboxData | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [hasOverflow, setHasOverflow] = useState(false);
+
+  const isLightboxOpen = lightboxIndex !== null;
+  const isLightboxOpenRef = useRef(isLightboxOpen);
+  isLightboxOpenRef.current = isLightboxOpen;
+
+  const imageSteps = useMemo<LightboxItem[]>(
+    () =>
+      project.steps
+        .filter((s) => Boolean(s.image))
+        .map((s) => ({
+          stepLabel: s.label,
+          src: s.image!,
+          alt: s.imageAlt || `${s.label} artifact`,
+          title: `${s.label} — ${project.title}`,
+        })),
+    [project.steps, project.title]
+  );
+
+  const currentLightboxItem =
+    lightboxIndex !== null && imageSteps[lightboxIndex]
+      ? imageSteps[lightboxIndex]
+      : null;
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
+    requestAnimationFrame(() => {
+      lightboxTriggerRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const showPrevLightbox = useCallback(() => {
+    if (imageSteps.length <= 1) return;
+    setLightboxIndex((prev) =>
+      prev === null ? 0 : (prev - 1 + imageSteps.length) % imageSteps.length
+    );
+  }, [imageSteps.length]);
+
+  const showNextLightbox = useCallback(() => {
+    if (imageSteps.length <= 1) return;
+    setLightboxIndex((prev) =>
+      prev === null ? 0 : (prev + 1) % imageSteps.length
+    );
+  }, [imageSteps.length]);
 
   // Check if content overflows to ensure scrollbar is rendered immediately when not all content is visible
   useEffect(() => {
@@ -105,46 +170,54 @@ function ProcessModal({
     };
   }, [project]);
 
-  // Focus trap, Escape key handling, and Scroll Locking (WCAG 2.1 Dialog Pattern)
+  // Main Modal lifecycle: scroll lock, background #root inertness, initial focus, Tab trap & Escape (WCAG 2.1 Dialog Pattern)
   useEffect(() => {
-    // Lock background scrolling
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Ensure modal content starts top-aligned
+    const rootEl = document.getElementById("root");
+    setElementInert(rootEl, true);
+
     if (modalRef.current) {
       modalRef.current.scrollTop = 0;
     }
 
-    // Focus close button initially without shifting scroll
     const timer = setTimeout(() => {
       closeBtnRef.current?.focus({ preventScroll: true });
     }, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Defer all keyboard handling to the Lightbox when it is active
+      if (isLightboxOpenRef.current) return;
+
       if (e.key === "Escape") {
         e.preventDefault();
-        if (lightboxImage) {
-          setLightboxImage(null);
-        } else {
-          onClose();
-        }
+        onClose();
         return;
       }
 
-      if (e.key === "Tab" && modalRef.current && !lightboxImage) {
-        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
+      if (e.key === "Tab" && modalRef.current) {
+        const focusables = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          modalRef.current.focus();
+          return;
+        }
 
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
 
-        if (e.shiftKey && document.activeElement === first) {
+        if (!active || !modalRef.current.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && (active === first || active === modalRef.current)) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && active === last) {
           e.preventDefault();
           first.focus();
         }
@@ -156,16 +229,89 @@ function ProcessModal({
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = originalOverflow;
+      setElementInert(rootEl, false);
       window.removeEventListener("keydown", handleKeyDown);
-      // Restore focus back to the triggering element
-      triggerElement?.focus();
+      // Restore focus back to the exact triggering element on modal close
+      triggerElement?.focus({ preventScroll: true });
     };
-  }, [onClose, triggerElement, lightboxImage]);
+  }, [onClose, triggerElement]);
+
+  // Lightbox lifecycle: inert underlying modal, move focus to Lightbox close button, trap Tab, handle Escape & Arrow keys
+  useEffect(() => {
+    const backdropEl = modalBackdropRef.current;
+    if (!isLightboxOpen) {
+      setElementInert(backdropEl, false);
+      return;
+    }
+
+    setElementInert(backdropEl, true);
+
+    const timer = setTimeout(() => {
+      lightboxCloseBtnRef.current?.focus({ preventScroll: true });
+    }, 40);
+
+    const handleLightboxKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeLightbox();
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showPrevLightbox();
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showNextLightbox();
+        return;
+      }
+
+      if (e.key === "Tab" && lightboxRef.current) {
+        const focusables = Array.from(
+          lightboxRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          lightboxRef.current.focus();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !lightboxRef.current.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && (active === first || active === lightboxRef.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleLightboxKeyDown);
+
+    return () => {
+      clearTimeout(timer);
+      setElementInert(backdropEl, false);
+      window.removeEventListener("keydown", handleLightboxKeyDown);
+    };
+  }, [isLightboxOpen, closeLightbox, showPrevLightbox, showNextLightbox]);
 
   return createPortal(
     <>
       <AnimatePresence>
         <div
+          ref={modalBackdropRef}
           className={`fixed inset-0 z-50 backdrop-blur-sm flex items-center justify-center p-0 lg:p-6 ${
             isDark ? "bg-black/80" : "bg-black/50"
           }`}
@@ -177,6 +323,8 @@ function ProcessModal({
             aria-modal="true"
             aria-labelledby={`modal-title-${project.id}`}
             aria-describedby={`modal-synopsis-${project.id}`}
+            tabIndex={0}
+            data-focus-inset="true"
             initial={{ opacity: 0, y: 30, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.98 }}
@@ -201,10 +349,10 @@ function ProcessModal({
                     type="button"
                     onClick={onClose}
                     aria-label={`Close modal for ${project.title}`}
-                    className={`pointer-events-auto flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-xl backdrop-blur-md border ${
+                    className={`pointer-events-auto flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-xl backdrop-blur-md border cursor-pointer ${
                       isDark
-                        ? "bg-[#111318]/80 hover:bg-[#1c202a] text-white border-white/25 focus-visible:ring-2 focus-visible:ring-blue-400"
-                        : "bg-white/80 hover:bg-neutral-100 text-neutral-900 border-black/15 focus-visible:ring-2 focus-visible:ring-blue-600"
+                        ? "bg-[#111318]/85 hover:bg-[#1c202a] text-white border-white/25 focus-visible:ring-2 focus-visible:ring-blue-400"
+                        : "bg-white/90 hover:bg-neutral-100 text-neutral-900 border-black/15 focus-visible:ring-2 focus-visible:ring-blue-600"
                     }`}
                   >
                     <X size={20} aria-hidden="true" />
@@ -236,18 +384,18 @@ function ProcessModal({
               {/* Header */}
               <div className="flex items-center gap-3 mb-3">
                 <span className={`text-xs tracking-widest uppercase px-3 py-1 rounded-full font-semibold ${
-                  isDark ? "text-blue-400 bg-blue-500/15" : "text-blue-800 bg-blue-100"
+                  isDark ? "text-blue-300 bg-blue-500/20" : "text-blue-800 bg-blue-100"
                 }`}>
                   {project.tag}
                 </span>
                 {project.year && project.year.toLowerCase() !== "case study" && (
-                  <span className={`text-xs font-medium ${isDark ? "text-white/60" : "text-neutral-600"}`}>
+                  <span className={`text-xs font-medium ${isDark ? "text-white/75" : "text-neutral-700"}`}>
                     {project.year}
                   </span>
                 )}
               </div>
 
-              <h3
+              <h2
                 id={`modal-title-${project.id}`}
                 className={`${isDark ? "text-white" : "text-neutral-900"} mb-1.5 transition-colors`}
                 style={{
@@ -257,24 +405,27 @@ function ProcessModal({
                 }}
               >
                 {project.title}
-              </h3>
+              </h2>
               <p className={`${isDark ? "text-blue-400" : "text-blue-700"} text-xs sm:text-sm font-semibold uppercase tracking-wider mb-4`}>
                 {project.subtitle}
               </p>
               <p
                 id={`modal-synopsis-${project.id}`}
-                className={`${isDark ? "text-white/80" : "text-neutral-700"} text-sm sm:text-base leading-relaxed mb-8 max-w-4xl transition-colors`}
+                className={`${isDark ? "text-white/85" : "text-neutral-700"} text-sm sm:text-base leading-relaxed mb-8 max-w-4xl transition-colors`}
               >
                 {project.synopsis}
               </p>
 
               {/* Process steps */}
-              <p className={`${isDark ? "text-white/60" : "text-neutral-700"} text-xs font-bold tracking-widest uppercase mb-4`}>
+              <h3 className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs font-bold tracking-widest uppercase mb-4`}>
                 Process &amp; Approach
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 pb-4">
+              </h3>
+              <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 pb-4 list-none p-0 m-0">
                 {project.steps.map((step, i) => {
                   const hasImage = Boolean(step.image);
+                  const imageIdx = hasImage
+                    ? imageSteps.findIndex((item) => item.stepLabel === step.label && item.src === step.image)
+                    : -1;
                   const hasPlaceholder = Boolean(
                     step.placeholder ||
                     (project.id === "purchasing-platform" && !hasImage) ||
@@ -282,7 +433,7 @@ function ProcessModal({
                   );
 
                   return (
-                    <div
+                    <li
                       key={step.label}
                       className={`border rounded-xl p-4 sm:p-5 transition-colors flex flex-col justify-between ${
                         isDark
@@ -294,7 +445,7 @@ function ProcessModal({
                         <div className="flex items-center gap-2.5 mb-2.5">
                           <span
                             className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold shrink-0 ${
-                              isDark ? "bg-blue-600/30 text-blue-300" : "bg-blue-600 text-white"
+                              isDark ? "bg-blue-600/35 text-blue-200" : "bg-blue-600 text-white"
                             }`}
                             aria-hidden="true"
                           >
@@ -303,6 +454,7 @@ function ProcessModal({
                           <h4
                             className={`${isDark ? "text-white" : "text-neutral-900"} text-xs tracking-wider uppercase font-semibold`}
                           >
+                            <span className="sr-only">Step {i + 1}: </span>
                             {step.label}
                           </h4>
                         </div>
@@ -315,15 +467,13 @@ function ProcessModal({
                           >
                             <button
                               type="button"
-                              onClick={() =>
-                                setLightboxImage({
-                                  src: step.image!,
-                                  alt: step.imageAlt || `${step.label} artifact`,
-                                  title: `${step.label} — ${project.title}`,
-                                })
-                              }
-                              className="w-full text-left block relative cursor-zoom-in group-hover/stepimg:opacity-95 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
-                              aria-label={`View full-size ${step.label} artifact`}
+                              data-focus-on-blue="true"
+                              onClick={(e) => {
+                                lightboxTriggerRef.current = e.currentTarget;
+                                setLightboxIndex(imageIdx >= 0 ? imageIdx : 0);
+                              }}
+                              className="w-full text-left block relative cursor-zoom-in group-hover/stepimg:opacity-95 transition-opacity rounded-lg"
+                              aria-label={`Expand full-size artifact for step ${i + 1}, ${step.label}`}
                             >
                               <img
                                 src={step.image}
@@ -331,8 +481,8 @@ function ProcessModal({
                                 referrerPolicy="no-referrer"
                                 className="w-full h-auto aspect-video object-contain object-center rounded-lg p-2 relative z-10 transition-transform duration-300 group-hover/stepimg:scale-[1.02]"
                               />
-                              <div className="absolute inset-0 bg-black/0 group-hover/stepimg:bg-black/20 transition-colors flex items-end justify-end p-2 pointer-events-none z-20">
-                                <span className="bg-black/85 text-white text-[10px] font-medium px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 opacity-0 group-hover/stepimg:opacity-100 transition-opacity shadow-sm">
+                              <div className="absolute inset-0 bg-black/0 group-hover/stepimg:bg-black/20 group-focus-within/stepimg:bg-black/20 transition-colors flex items-end justify-end p-2 pointer-events-none z-20">
+                                <span className="bg-black/85 text-white text-[10px] font-medium px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 opacity-0 group-hover/stepimg:opacity-100 group-focus-within/stepimg:opacity-100 transition-opacity shadow-sm">
                                   <ZoomIn size={11} aria-hidden="true" />
                                   <span>Expand</span>
                                 </span>
@@ -343,6 +493,7 @@ function ProcessModal({
                           <div
                             style={graingerStepBgStyle}
                             className="my-3 h-32 rounded-lg border border-dashed border-blue-400/40 flex flex-col items-center justify-center text-center p-3 transition-colors relative shadow-md"
+                            role="img"
                             aria-label={`Placeholder for ${step.label} artifact`}
                           >
                             <div className="w-8 h-8 rounded-full flex items-center justify-center mb-1.5 bg-blue-500/25 border border-blue-400/30 text-blue-200 relative z-10 shadow-sm">
@@ -353,60 +504,114 @@ function ProcessModal({
                                 ? step.placeholder
                                 : step.placeholderText || "Artifact Placeholder"}
                             </span>
-                            <span className="text-[10px] mt-0.5 text-blue-200/80 relative z-10">
+                            <span className="text-[10px] mt-0.5 text-blue-100/90 relative z-10">
                               Documentation asset
                             </span>
                           </div>
                         ) : null}
                       </div>
 
-                      <p className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs leading-relaxed mt-1`}>
+                      <p className={`${isDark ? "text-white/80" : "text-neutral-700"} text-xs leading-relaxed mt-1`}>
                         {step.description}
                       </p>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             </div>
           </motion.div>
         </div>
       </AnimatePresence>
 
-      {/* Lightbox for viewing full-size artifact */}
+      {/* Lightbox for viewing full-size artifact with full keyboard navigation & focus trap */}
       <AnimatePresence>
-        {lightboxImage && (
+        {currentLightboxItem && lightboxIndex !== null && (
           <div
-            className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto modal-scrollable"
-            onClick={() => setLightboxImage(null)}
+            ref={lightboxRef}
+            className="fixed inset-0 z-[70] bg-black/92 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto modal-scrollable"
+            onClick={closeLightbox}
             role="dialog"
             aria-modal="true"
-            aria-label={lightboxImage.title}
+            aria-labelledby="lightbox-dialog-title"
+            aria-describedby="lightbox-dialog-counter"
+            tabIndex={-1}
           >
-            <div className="w-full max-w-6xl flex justify-between items-center mb-3 px-2 shrink-0">
-              <span className="text-white text-sm sm:text-base font-semibold truncate">
-                {lightboxImage.title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setLightboxImage(null)}
-                aria-label="Close image preview"
-                className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none cursor-pointer"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
+            <div
+              className="w-full max-w-6xl flex justify-between items-center gap-3 mb-3 px-2 shrink-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="min-w-0 flex items-center gap-3">
+                <h2
+                  id="lightbox-dialog-title"
+                  className="text-white text-sm sm:text-base font-semibold truncate"
+                >
+                  {currentLightboxItem.title}
+                </h2>
+                {imageSteps.length > 1 && (
+                  <span
+                    id="lightbox-dialog-counter"
+                    aria-live="polite"
+                    className="text-xs text-white/75 shrink-0 font-medium"
+                  >
+                    {lightboxIndex + 1} / {imageSteps.length}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {imageSteps.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={showPrevLightbox}
+                      aria-label="Previous artifact (Left Arrow)"
+                      className="flex items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={18} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={showNextLightbox}
+                      aria-label="Next artifact (Right Arrow)"
+                      className="flex items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+                <button
+                  ref={lightboxCloseBtnRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close image preview (Escape)"
+                  className="flex items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
             </div>
+
             <div
               style={graingerStepBgStyle}
+              tabIndex={0}
+              data-focus-on-blue="true"
+              aria-label={`Full-size preview viewport: ${currentLightboxItem.alt}`}
               className="max-w-6xl max-h-[85vh] w-full rounded-xl overflow-y-auto modal-scrollable shadow-2xl p-3 sm:p-5 flex items-center justify-center relative border border-blue-400/30"
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={lightboxImage.src}
-                alt={lightboxImage.alt}
+                src={currentLightboxItem.src}
+                alt={currentLightboxItem.alt}
                 referrerPolicy="no-referrer"
                 className="w-full h-auto max-h-[78vh] object-contain rounded-lg relative z-10 shadow-lg"
               />
             </div>
+
+            {imageSteps.length > 1 && (
+              <p className="sr-only">
+                Use Left and Right Arrow keys to browse artifacts, or press Escape to return to the case study modal.
+              </p>
+            )}
           </div>
         )}
       </AnimatePresence>
@@ -474,10 +679,7 @@ export function ProjectCard({
           <div className="flex flex-col md:flex-row gap-0 items-stretch">
             {/* Image display / button */}
             {project.comingSoon ? (
-              <div
-                className="w-full md:w-2/5 overflow-hidden relative md:self-stretch block p-0 select-none"
-                aria-hidden="true"
-              >
+              <div className="w-full md:w-2/5 overflow-hidden relative md:self-stretch block p-0 select-none">
                 <div className="w-full h-56 sm:h-64 md:h-full md:min-h-full md:absolute md:inset-0 overflow-hidden">
                   <motion.div
                     style={{ y: imageY }}
@@ -485,7 +687,7 @@ export function ProjectCard({
                   >
                     <ImageWithFallback
                       src={project.image}
-                      alt={`Visual representation of ${project.title}`}
+                      alt={`Preview sketch for ${project.title}: ${project.subtitle} (coming soon)`}
                       className="w-full h-full object-cover scale-[1.05]"
                     />
                   </motion.div>
@@ -496,9 +698,10 @@ export function ProjectCard({
                 <button
                   ref={imageTriggerRef}
                   type="button"
+                  data-focus-inset="true"
                   onClick={() => handleOpenModal(imageTriggerRef.current)}
-                  aria-label={`Open details for ${project.title}`}
-                  className="w-full text-left md:w-2/5 overflow-hidden group/img relative cursor-pointer md:self-stretch block p-0 border-0 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
+                  aria-label={`Open full case study details for ${project.title}`}
+                  className="w-full text-left md:w-2/5 overflow-hidden group/img relative cursor-pointer md:self-stretch block p-0 border-0"
                 >
                   <div className="w-full h-56 sm:h-64 md:h-full md:min-h-full md:absolute md:inset-0 overflow-hidden">
                     <motion.div
@@ -514,7 +717,6 @@ export function ProjectCard({
                       />
                     </motion.div>
                   </div>
-                  <span className="sr-only">Click to view project details</span>
                 </button>
               </Tooltip>
             )}
@@ -524,12 +726,12 @@ export function ProjectCard({
               <div>
                 <div className="flex items-center gap-3 mb-4">
                   <span className={`text-xs tracking-widest uppercase px-3 py-1 rounded-full font-semibold ${
-                    isDark ? "text-blue-400 bg-blue-500/15" : "text-blue-800 bg-blue-100"
+                    isDark ? "text-blue-300 bg-blue-500/20" : "text-blue-800 bg-blue-100"
                   }`}>
                     {project.tag}
                   </span>
                   {project.year && project.year.toLowerCase() !== "case study" && (
-                    <span className={`text-xs font-medium ${isDark ? "text-white/60" : "text-neutral-600"}`}>
+                    <span className={`text-xs font-medium ${isDark ? "text-white/75" : "text-neutral-700"}`}>
                       {project.year}
                     </span>
                   )}
@@ -548,25 +750,24 @@ export function ProjectCard({
                 <p className={`${isDark ? "text-blue-400" : "text-blue-700"} text-sm font-medium leading-relaxed mb-3 transition-colors`}>
                   {project.subtitle}
                 </p>
-                <p className={`${isDark ? "text-white/80" : "text-neutral-700"} text-sm leading-relaxed line-clamp-3 transition-colors`}>
+                <p className={`${isDark ? "text-white/85" : "text-neutral-700"} text-sm leading-relaxed line-clamp-3 transition-colors`}>
                   {project.synopsis}
                 </p>
               </div>
 
               <div className="flex items-center justify-between mt-6">
                 {project.comingSoon ? (
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className={`text-sm font-semibold flex items-center px-4 py-2 rounded-full border cursor-not-allowed opacity-60 select-none ${
+                  <span
+                    role="status"
+                    aria-label={`${project.title} ${project.subtitle} — Coming Soon`}
+                    className={`text-sm font-semibold inline-flex items-center px-4 py-2 rounded-full border select-none ${
                       isDark
-                        ? "text-neutral-400 bg-white/5 border-white/10"
-                        : "text-neutral-500 bg-black/5 border-black/10"
+                        ? "text-neutral-300 bg-white/5 border-white/15"
+                        : "text-neutral-700 bg-black/5 border-black/15"
                     }`}
                   >
                     Coming Soon
-                  </button>
+                  </span>
                 ) : (
                   <>
                     {/* Quick Overview — accessible interactive button */}
@@ -593,21 +794,24 @@ export function ProjectCard({
                       </button>
                     </Tooltip>
 
-                    {/* Arrow — opens modal */}
-                    <Tooltip content={`Open details for ${project.title}`} position="top">
+                    {/* Full Story — opens modal */}
+                    <Tooltip content={`Read full story for ${project.title}`} position="top">
                       <button
                         ref={triggerRef}
                         type="button"
                         onClick={() => handleOpenModal(triggerRef.current)}
-                        aria-label={`Open details modal for ${project.title}`}
-                        className={`p-2.5 rounded-full transition-all cursor-pointer ${
-                          isDark ? "hover:bg-white/10 text-white/60 hover:text-white" : "hover:bg-black/5 text-neutral-600 hover:text-black"
+                        aria-label={`Full Story for ${project.title}`}
+                        className={`text-sm font-semibold inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                          isDark
+                            ? "hover:bg-white/10 text-white/80 hover:text-white"
+                            : "hover:bg-black/5 text-neutral-700 hover:text-black"
                         }`}
                       >
+                        <span>Full Story</span>
                         <ArrowUpRight
-                          size={20}
+                          size={18}
                           aria-hidden="true"
-                          className="transition-colors"
+                          className="transition-colors shrink-0"
                         />
                       </button>
                     </Tooltip>
@@ -634,88 +838,44 @@ export function ProjectCard({
                 className="overflow-hidden"
               >
                 <div className={`border-t px-3 py-6 sm:px-8 sm:py-8 ${isDark ? "border-white/10" : "border-black/10"}`}>
-                  <p className={`${isDark ? "text-white/60" : "text-neutral-700"} text-xs font-bold tracking-widest uppercase mb-6`}>
+                  <h4 className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs font-bold tracking-widest uppercase mb-6`}>
                     Process &amp; Approach
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {project.steps.map((step, i) => {
-                      const hasImage = Boolean(step.image);
-                      const hasPlaceholder = Boolean(
-                        step.placeholder ||
-                        (project.id === "purchasing-platform" && !hasImage) ||
-                        (project.showStepPlaceholders && !hasImage)
-                      );
-
-                      return (
-                        <div
-                          key={step.label}
-                          className={`border rounded-xl p-4 transition-colors flex flex-col justify-between ${
-                            isDark
-                              ? "bg-black/60 border-white/10 hover:border-blue-500/30"
-                              : "bg-neutral-50 border-black/10 hover:border-blue-600/30 shadow-xs"
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center gap-2 mb-2">
-                              <span
-                                className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold shrink-0 ${
-                                  isDark ? "bg-blue-600/30 text-blue-300" : "bg-blue-600 text-white"
-                                }`}
-                                aria-hidden="true"
-                              >
-                                {i + 1}
-                              </span>
-                              <h4
-                                className={`${isDark ? "text-white" : "text-neutral-900"} text-xs tracking-wider uppercase font-semibold`}
-                              >
-                                {step.label}
-                              </h4>
-                            </div>
-
-                            {/* Step Thumbnail with Grainger Blue Background */}
-                            {hasImage ? (
-                              <div
-                                style={graingerStepBgStyle}
-                                className="my-2.5 overflow-hidden rounded-lg border border-[#2d66bd]/40 relative group/stepimg shadow-sm"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenModal(triggerRef.current)}
-                                  className="w-full text-left block relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg group-hover/stepimg:opacity-95 transition-opacity"
-                                  aria-label={`View ${step.label} in ${project.title} case study`}
-                                >
-                                  <img
-                                    src={step.image}
-                                    alt={step.imageAlt || `${step.label} artifact`}
-                                    referrerPolicy="no-referrer"
-                                    className="w-full h-auto aspect-video object-contain object-center rounded p-1.5 relative z-10"
-                                  />
-                                </button>
-                              </div>
-                            ) : hasPlaceholder ? (
-                              <div
-                                style={graingerStepBgStyle}
-                                className="my-2.5 h-20 rounded-lg border border-dashed border-blue-400/40 flex flex-col items-center justify-center text-center p-2 relative shadow-sm"
-                              >
-                                <div className="w-6 h-6 rounded-full flex items-center justify-center mb-1 bg-blue-500/25 border border-blue-400/30 text-blue-200 relative z-10">
-                                  <ImageIcon size={12} aria-hidden="true" />
-                                </div>
-                                <span className="text-[10px] font-semibold tracking-wide uppercase text-white/90 relative z-10">
-                                  {typeof step.placeholder === "string"
-                                    ? step.placeholder
-                                    : step.placeholderText || "Artifact Placeholder"}
-                                </span>
-                              </div>
-                            ) : null}
-
-                            <p className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs leading-relaxed`}>
-                              {step.description}
-                            </p>
+                  </h4>
+                  <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0 m-0">
+                    {project.steps.map((step, i) => (
+                      <li
+                        key={step.label}
+                        className={`border rounded-xl p-4 transition-colors flex flex-col justify-between ${
+                          isDark
+                            ? "bg-black/60 border-white/10 hover:border-blue-500/30"
+                            : "bg-neutral-50 border-black/10 hover:border-blue-600/30 shadow-xs"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <span
+                              className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold shrink-0 ${
+                                isDark ? "bg-blue-600/35 text-blue-200" : "bg-blue-600 text-white"
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {i + 1}
+                            </span>
+                            <h5
+                              className={`${isDark ? "text-white" : "text-neutral-900"} text-xs tracking-wider uppercase font-semibold`}
+                            >
+                              <span className="sr-only">Step {i + 1}: </span>
+                              {step.label}
+                            </h5>
                           </div>
+
+                          <p className={`${isDark ? "text-white/80" : "text-neutral-700"} text-xs leading-relaxed`}>
+                            {step.description}
+                          </p>
                         </div>
-                      );
-                    })}
-                  </div>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               </motion.div>
             )}

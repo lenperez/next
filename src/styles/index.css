@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html {
+  scroll-padding-top: 88px;
+}
+
 html.dark, html.dark body {
   background-color: #0a0a0a;
   color: #ffffff;
@@ -25,6 +29,22 @@ body {
 html.dark :focus-visible {
   outline: 2px solid #60a5fa !important;
   outline-offset: 3px !important;
+}
+
+/* Inset focus indicator for interactive elements inside overflow-hidden containers so focus rings are never clipped */
+[data-focus-inset="true"]:focus-visible {
+  outline-offset: -3px !important;
+}
+
+/* High-contrast focus ring on dark blue surfaces (e.g. step thumbnails & lightbox) */
+[data-focus-on-blue="true"]:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: -3px !important;
+}
+
+/* Programmatic landmark focus targets should not flash a focus outline on pointer navigation */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none !important;
 }
 
 /* ==========================================================================

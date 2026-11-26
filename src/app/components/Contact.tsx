@@ -7,7 +7,7 @@ export function Contact() {
   const { isDark } = useTheme();
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="py-28 px-4 sm:px-7 relative" style={{ zIndex: 1 }}>
+    <section id="contact" aria-labelledby="contact-heading" className="py-28 px-4 sm:px-7 relative scroll-mt-24" style={{ zIndex: 1 }}>
       <div className="max-w-4xl mx-auto relative z-10 text-center">
         <motion.p
           initial={{ opacity: 0, y: 15 }}
@@ -19,6 +19,7 @@ export function Contact() {
         </motion.p>
         <motion.h2
           id="contact-heading"
+          tabIndex={-1}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "200px 0px" }}
@@ -49,7 +50,9 @@ export function Contact() {
             <a
               href="mailto:me@lenperez.com"
               aria-label="Send email to me@lenperez.com (opens mail client)"
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold transition-colors shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
+              className={`inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold transition-colors shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500 ${
+                isDark ? "focus-visible:ring-offset-[#0a0a0a]" : "focus-visible:ring-offset-[#F5F5F5]"
+              }`}
             >
               <Mail size={18} aria-hidden="true" />
               <span>me@lenperez.com</span>

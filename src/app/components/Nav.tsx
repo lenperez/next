@@ -1,23 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Briefcase, User, Mail, FileText, Sun, Moon, ExternalLink } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
 
 const links = [
-  { label: "Work", href: "#work", icon: Briefcase },
-  { label: "About", href: "#about", icon: User },
-  { label: "Contact", href: "#contact", icon: Mail },
+  { label: "Work", href: "#work", targetFocusId: "accordion-case-studies", icon: Briefcase },
+  { label: "About", href: "#about", targetFocusId: "about-heading", icon: User },
+  { label: "Contact", href: "#contact", targetFocusId: "contact-heading", icon: Mail },
 ];
 
 interface NavProps {
-  onNavigateToWork?: () => void;
+  onNavigateToWork?: (moveFocus?: boolean) => void;
 }
 
 export function Nav({ onNavigateToWork }: NavProps = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const firstMobileLinkRef = useRef<HTMLAnchorElement | null>(null);
   const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -26,19 +28,81 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
-  // Close mobile menu on Escape key press (WCAG 2.1 keyboard dismiss pattern)
+  // Move focus into mobile menu on open and restore focus to trigger button on Escape (WCAG 2.1)
   useEffect(() => {
+    if (!menuOpen) return;
+
+    const focusTimer = setTimeout(() => {
+      firstMobileLinkRef.current?.focus();
+    }, 60);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && menuOpen) {
+      if (e.key === "Escape") {
+        e.preventDefault();
         setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [menuOpen]);
+
+  const handleSectionLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    targetFocusId: string,
+    closeMobile?: boolean
+  ) => {
+    const isKeyboard = e.detail === 0;
+    setHoveredIndex(null);
+    if (closeMobile) {
+      setMenuOpen(false);
+    }
+
+    if (href === "#work" && onNavigateToWork) {
+      e.preventDefault();
+      onNavigateToWork(isKeyboard);
+      return;
+    }
+
+    if (isKeyboard) {
+      const targetEl = document.getElementById(targetFocusId);
+      if (targetEl) {
+        setTimeout(() => {
+          targetEl.focus({ preventScroll: true });
+        }, 50);
+      }
+    }
+  };
+
+  const handleSkipToMain = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const mainEl = document.getElementById("main-content");
+    if (mainEl) {
+      mainEl.focus();
+      mainEl.scrollIntoView({ behavior: "auto" });
+    }
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
+      {/* Skip to main content link (WCAG 2.4.1 Bypass Blocks) */}
+      <a
+        href="#main-content"
+        onClick={handleSkipToMain}
+        className={`sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:text-sm focus:font-semibold focus:shadow-xl ${
+          isDark
+            ? "bg-blue-500 text-white"
+            : "bg-blue-700 text-white"
+        }`}
+      >
+        Skip to main content
+      </a>
+
       <motion.nav
         aria-label="Main Navigation"
         initial={{ opacity: 0 }}
@@ -60,11 +124,18 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
           >
             <Tooltip content="Return to top" position="bottom">
               <a
-                href="#"
-                aria-label="Len Perez - UX Designer Home"
+                href="#top"
+                aria-label="Len Perez — UX Designer, return to top"
+                onClick={(e) => {
+                  const isKeyboard = e.detail === 0;
+                  if (isKeyboard) {
+                    const heroHeading = document.getElementById("hero-heading");
+                    setTimeout(() => heroHeading?.focus({ preventScroll: true }), 50);
+                  }
+                }}
                 className={`inline-flex items-center gap-2.5 text-sm tracking-wider uppercase font-semibold transition-colors rounded-lg px-2 py-1 ${
                   isDark
-                    ? "text-white/80 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400"
+                    ? "text-white/85 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400"
                     : "text-neutral-800 hover:text-black focus-visible:ring-2 focus-visible:ring-blue-600"
                 }`}
               >
@@ -113,22 +184,15 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                       <Tooltip content={`Navigate to ${l.label}`} position="bottom">
                         <a
                           href={l.href}
-                          onClick={(e) => {
-                            setHoveredIndex(null);
-                            (e.currentTarget as HTMLElement).blur();
-                            if (l.href === "#work" && onNavigateToWork) {
-                              e.preventDefault();
-                              onNavigateToWork();
-                            }
-                          }}
+                          onClick={(e) => handleSectionLinkClick(e, l.href, l.targetFocusId)}
                           onMouseEnter={() => setHoveredIndex(idx)}
                           onMouseLeave={() => setHoveredIndex(null)}
                           onFocus={() => setHoveredIndex(idx)}
                           onBlur={() => setHoveredIndex(null)}
                           className={`group h-full inline-flex items-center justify-center gap-1.5 transition-all duration-200 text-xs sm:text-sm tracking-wider uppercase font-medium px-3.5 rounded-full hover:bg-blue-100 hover:text-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                             isDark
-                              ? "text-white/80"
-                              : "text-neutral-700"
+                              ? "text-white/85"
+                              : "text-neutral-800"
                           }`}
                         >
                           <Icon
@@ -169,8 +233,8 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   aria-label="Open Len Perez UX Resume (PDF in new tab)"
                   className={`group h-10 inline-flex items-center justify-center gap-2 transition-all duration-200 text-xs sm:text-sm tracking-wider uppercase font-medium px-4 rounded-full border hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                     isDark
-                      ? "text-white/75 border-white/20"
-                      : "text-neutral-700 border-black/15"
+                      ? "text-white/85 border-white/20"
+                      : "text-neutral-800 border-black/15"
                   }`}
                 >
                   <FileText size={14} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900" />
@@ -192,11 +256,12 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-                  className={`group h-10 w-10 rounded-full transition-all duration-200 flex items-center justify-center border hover:bg-blue-100 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
+                  aria-pressed={isDark}
+                  aria-label={isDark ? "Dark mode active — switch to light theme" : "Light mode active — switch to dark theme"}
+                  className={`group h-10 w-10 rounded-full transition-all duration-200 flex items-center justify-center border cursor-pointer hover:bg-blue-100 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                     isDark
-                      ? "border-white/20 text-white/80"
-                      : "border-black/15 text-neutral-700"
+                      ? "border-white/20 text-white/85"
+                      : "border-black/15 text-neutral-800"
                   }`}
                 >
                   {isDark ? (
@@ -220,11 +285,12 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-                  className={`group p-2 rounded-full transition-all duration-200 border hover:bg-blue-100 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
+                  aria-pressed={isDark}
+                  aria-label={isDark ? "Dark mode active — switch to light theme" : "Light mode active — switch to dark theme"}
+                  className={`group p-2 rounded-full transition-all duration-200 border cursor-pointer hover:bg-blue-100 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                     isDark
-                      ? "border-white/20 text-white/80"
-                      : "border-black/15 text-neutral-700"
+                      ? "border-white/20 text-white/85"
+                      : "border-black/15 text-neutral-800"
                   }`}
                 >
                   {isDark ? (
@@ -243,16 +309,17 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
             >
               <Tooltip content={menuOpen ? "Close navigation menu" : "Open navigation menu"} position="bottom">
                 <button
+                  ref={menuButtonRef}
                   type="button"
                   aria-expanded={menuOpen}
                   aria-controls="mobile-navigation-menu"
                   aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-                  className={`group p-2.5 rounded-lg transition-all duration-200 border hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
+                  className={`group p-2.5 rounded-lg transition-all duration-200 border cursor-pointer hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                     isDark
-                      ? "text-white/80 border-white/20"
+                      ? "text-white/85 border-white/20"
                       : "text-neutral-800 border-black/15"
                   }`}
-                  onClick={() => setMenuOpen(!menuOpen)}
+                  onClick={() => setMenuOpen((prev) => !prev)}
                 >
                   {menuOpen ? (
                     <X size={22} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900" />
@@ -294,22 +361,17 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                         <li key={l.href}>
                           <Tooltip content={`Navigate to ${l.label}`} position="bottom">
                             <a
+                              ref={idx === 0 ? firstMobileLinkRef : undefined}
                               href={l.href}
-                              className={`group inline-flex items-center gap-3 text-sm tracking-wider uppercase font-medium p-2.5 rounded-xl w-full hover:bg-blue-100 hover:text-blue-900 transition-all duration-200 ${
+                              className={`group inline-flex items-center gap-3 text-sm tracking-wider uppercase font-medium p-2.5 rounded-xl w-full hover:bg-blue-100 hover:text-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 transition-all duration-200 ${
                                 isDark
-                                  ? "text-white/80"
+                                  ? "text-white/85"
                                   : "text-neutral-800"
                               }`}
-                              onClick={(e) => {
-                                setMenuOpen(false);
-                                if (l.href === "#work" && onNavigateToWork) {
-                                  e.preventDefault();
-                                  onNavigateToWork();
-                                }
-                              }}
+                              onClick={(e) => handleSectionLinkClick(e, l.href, l.targetFocusId, true)}
                             >
-                              <Icon size={18} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900" />
-                              <span className="transition-colors group-hover:text-blue-900">{l.label}</span>
+                              <Icon size={18} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900" />
+                              <span className="transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900">{l.label}</span>
                             </a>
                           </Tooltip>
                           {showDivider && (
@@ -325,21 +387,22 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                 </div>
 
                 {/* Mobile Résumé Action Button */}
-                <Tooltip content="View résumé (PDF)" position="bottom">
+                <Tooltip content="View résumé (PDF in new tab)" position="bottom">
                   <a
                     href="/LenPerez_UXresume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group inline-flex items-center justify-center gap-3 text-sm tracking-wider uppercase font-medium p-2.5 rounded-xl w-full border hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 transition-all duration-200 ${
+                    aria-label="Open Len Perez UX Resume (PDF in new tab)"
+                    className={`group inline-flex items-center justify-center gap-3 text-sm tracking-wider uppercase font-medium p-2.5 rounded-xl w-full border hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:border-blue-900 transition-all duration-200 ${
                       isDark
-                        ? "text-white/80 border-white/20"
+                        ? "text-white/85 border-white/20"
                         : "text-neutral-800 border-black/15"
                     }`}
                     onClick={() => setMenuOpen(false)}
                   >
-                    <FileText size={18} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900" />
-                    <span className="transition-colors group-hover:text-blue-900">RÉSUMÉ</span>
-                    <ExternalLink size={15} aria-hidden="true" className="shrink-0 transition-colors opacity-60 group-hover:opacity-100 group-hover:text-blue-900" />
+                    <FileText size={18} aria-hidden="true" className="shrink-0 transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900" />
+                    <span className="transition-colors group-hover:text-blue-900 group-focus-visible:text-blue-900">RÉSUMÉ</span>
+                    <ExternalLink size={15} aria-hidden="true" className="shrink-0 transition-colors opacity-60 group-hover:opacity-100 group-hover:text-blue-900 group-focus-visible:opacity-100 group-focus-visible:text-blue-900" />
                   </a>
                 </Tooltip>
               </div>

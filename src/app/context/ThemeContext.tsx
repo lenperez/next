@@ -54,6 +54,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [hasUserPreference]);
 
+  const [themeAnnouncement, setThemeAnnouncement] = useState("");
+
   // Sync document theme classes, root background, and favicon
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -96,12 +98,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     if (isDark) {
       document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
       document.documentElement.style.backgroundColor = '#0a0a0a';
       document.documentElement.style.color = '#ffffff';
+      if (document.body) {
+        document.body.style.backgroundColor = '#0a0a0a';
+        document.body.style.color = '#ffffff';
+      }
     } else {
+      document.documentElement.classList.add('light');
       document.documentElement.classList.remove('dark');
       document.documentElement.style.backgroundColor = '#F5F5F5';
       document.documentElement.style.color = '#0a0a0a';
+      if (document.body) {
+        document.body.style.backgroundColor = '#F5F5F5';
+        document.body.style.color = '#0a0a0a';
+      }
     }
   }, [isDark]);
 
@@ -109,6 +121,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setIsDark(prev => {
       const next = !prev;
       setHasUserPreference(true);
+      setThemeAnnouncement(next ? 'Dark theme enabled' : 'Light theme enabled');
       try {
         localStorage.setItem('theme_preference', next ? 'dark' : 'light');
         localStorage.setItem('theme', next ? 'dark' : 'light');
@@ -122,6 +135,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>
       {children}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {themeAnnouncement}
+      </div>
     </ThemeContext.Provider>
   );
 }

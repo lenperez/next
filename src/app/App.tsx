@@ -8,7 +8,7 @@ import { PuzzleBackground } from "./components/PuzzleBackground";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { Tooltip } from "./components/Tooltip";
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { ChevronDown } from "lucide-react";
 
 
@@ -397,8 +397,11 @@ function PortfolioContent() {
     "case-studies": true,
     additional: true,
   });
+  const [statusMessage, setStatusMessage] = useState("");
   const caseStudiesRef = useRef<HTMLDivElement>(null);
   const additionalRef = useRef<HTMLDivElement>(null);
+  const caseStudiesBtnRef = useRef<HTMLButtonElement>(null);
+  const additionalBtnRef = useRef<HTMLButtonElement>(null);
   const scrollRafRef = useRef<number | null>(null);
   const { isDark } = useTheme();
 
@@ -485,7 +488,7 @@ function PortfolioContent() {
     };
   }, []);
 
-  const toggle = (id: string, ref: React.RefObject<HTMLDivElement | null>) => {
+  const toggle = (id: string, label: string, ref: React.RefObject<HTMLDivElement | null>) => {
     if (openSections[id]) {
       // User clicked the open accordion to close it
       if (scrollRafRef.current !== null) {
@@ -494,15 +497,39 @@ function PortfolioContent() {
       }
       isAutoScrollingRef.current = false;
       setOpenSections((prev) => ({ ...prev, [id]: false }));
+      setStatusMessage(`${label} section collapsed`);
     } else {
       if (ref.current) {
         scrollToOpenAccordion(ref);
       }
       setOpenSections((prev) => ({ ...prev, [id]: true }));
+      setStatusMessage(`${label} section expanded`);
     }
   };
 
-  const goToWorkAndOpenCaseStudies = () => {
+  // WAI-ARIA APG Accordion Keyboard Navigation (ArrowUp, ArrowDown, Home, End)
+  const handleAccordionKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    const buttons = [caseStudiesBtnRef.current, additionalBtnRef.current].filter(
+      (btn): btn is HTMLButtonElement => btn !== null
+    );
+    if (buttons.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      buttons[(currentIndex + 1) % buttons.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      buttons[(currentIndex - 1 + buttons.length) % buttons.length]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      buttons[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      buttons[buttons.length - 1]?.focus();
+    }
+  };
+
+  const goToWorkAndOpenCaseStudies = (moveFocus = false) => {
     setOpenSections((prev) => ({ ...prev, "case-studies": true }));
 
     if (caseStudiesRef.current) {
@@ -511,11 +538,20 @@ function PortfolioContent() {
       const targetElement = document.getElementById("work");
       if (targetElement) {
         const targetY = targetElement.getBoundingClientRect().top + window.scrollY - HEADER_TARGET_TOP;
+        const reduceMotion =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
         window.scrollTo({
           top: Math.max(0, targetY),
-          behavior: "smooth",
+          behavior: reduceMotion ? ("instant" as ScrollBehavior) : "smooth",
         });
       }
+    }
+
+    if (moveFocus) {
+      setTimeout(() => {
+        caseStudiesBtnRef.current?.focus({ preventScroll: true });
+      }, 60);
     }
 
     if (window.location.hash !== "#work") {
@@ -547,7 +583,7 @@ function PortfolioContent() {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero onNavigateToWork={goToWorkAndOpenCaseStudies} />
 
-        <section id="work" aria-label="Selected UX and Design Work" className="py-28 px-4 sm:px-7 relative overflow-hidden" style={{ zIndex: 1 }}>
+        <section id="work" aria-label="Selected UX and Design Work" className="py-28 px-4 sm:px-7 relative overflow-hidden scroll-mt-24" style={{ zIndex: 1 }}>
           <div className="max-w-6xl mx-auto flex flex-col gap-4 relative z-10">
 
             {/* Case Studies panel */}
@@ -563,30 +599,35 @@ function PortfolioContent() {
                   : "border-black/10 bg-white/95 shadow-sm"
               }`}
             >
-              <Tooltip content={openSections["case-studies"] ? "Collapse Case Studies" : "Expand Case Studies"} position="top">
-                <button
-                  id="accordion-case-studies"
-                  type="button"
-                  aria-expanded={Boolean(openSections["case-studies"])}
-                  aria-controls="panel-case-studies"
-                  onClick={() => toggle("case-studies", caseStudiesRef)}
-                  className={`w-full flex items-center justify-between px-3 sm:px-8 ${
-                    openSections["case-studies"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
-                  } text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none ${
-                    isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
-                  }`}
-                >
-                  <h2
-                    className={`${isDark ? "text-white" : "text-neutral-900"} transition-colors font-bold`}
-                    style={{ fontSize: "clamp(1.2rem, 3vw, 1.8rem)", letterSpacing: "-0.02em" }}
+              <h2 className="m-0">
+                <Tooltip content={openSections["case-studies"] ? "Collapse Case Studies" : "Expand Case Studies"} position="top">
+                  <button
+                    ref={caseStudiesBtnRef}
+                    id="accordion-case-studies"
+                    type="button"
+                    data-focus-inset="true"
+                    aria-expanded={Boolean(openSections["case-studies"])}
+                    aria-controls="panel-case-studies"
+                    onClick={() => toggle("case-studies", "Case Studies", caseStudiesRef)}
+                    onKeyDown={(e) => handleAccordionKeyDown(e, 0)}
+                    className={`w-full flex items-center justify-between px-3 sm:px-8 cursor-pointer ${
+                      openSections["case-studies"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
+                    } text-left transition-all duration-300 rounded-2xl ${
+                      isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
+                    }`}
                   >
-                    Case Studies
-                  </h2>
-                  <motion.div animate={{ rotate: openSections["case-studies"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
-                    <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/70" : "text-neutral-700"} />
-                  </motion.div>
-                </button>
-              </Tooltip>
+                    <span
+                      className={`${isDark ? "text-white" : "text-neutral-900"} transition-colors font-bold`}
+                      style={{ fontSize: "clamp(1.2rem, 3vw, 1.8rem)", letterSpacing: "-0.02em" }}
+                    >
+                      Case Studies
+                    </span>
+                    <motion.div animate={{ rotate: openSections["case-studies"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                      <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/75" : "text-neutral-700"} />
+                    </motion.div>
+                  </button>
+                </Tooltip>
+              </h2>
 
               <AnimatePresence initial={false}>
                 {openSections["case-studies"] && (
@@ -623,30 +664,35 @@ function PortfolioContent() {
                   : "border-black/10 bg-white/95 shadow-sm"
               }`}
             >
-              <Tooltip content={openSections["additional"] ? "Collapse UI / UX Design" : "Expand UI / UX Design"} position="top">
-                <button
-                  id="accordion-additional"
-                  type="button"
-                  aria-expanded={Boolean(openSections["additional"])}
-                  aria-controls="panel-additional"
-                  onClick={() => toggle("additional", additionalRef)}
-                  className={`w-full flex items-center justify-between px-3 sm:px-8 ${
-                    openSections["additional"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
-                  } text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none ${
-                    isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
-                  }`}
-                >
-                  <h2
-                    className={`${isDark ? "text-white" : "text-neutral-900"} transition-colors font-bold`}
-                    style={{ fontSize: "clamp(1.2rem, 3vw, 1.8rem)", letterSpacing: "-0.02em" }}
+              <h2 className="m-0">
+                <Tooltip content={openSections["additional"] ? "Collapse UI / UX Design" : "Expand UI / UX Design"} position="top">
+                  <button
+                    ref={additionalBtnRef}
+                    id="accordion-additional"
+                    type="button"
+                    data-focus-inset="true"
+                    aria-expanded={Boolean(openSections["additional"])}
+                    aria-controls="panel-additional"
+                    onClick={() => toggle("additional", "UI / UX Design", additionalRef)}
+                    onKeyDown={(e) => handleAccordionKeyDown(e, 1)}
+                    className={`w-full flex items-center justify-between px-3 sm:px-8 cursor-pointer ${
+                      openSections["additional"] ? "py-5 sm:py-6" : "py-4 sm:py-5"
+                    } text-left transition-all duration-300 rounded-2xl ${
+                      isDark ? "hover:bg-white/[0.04]" : "hover:bg-black/[0.03]"
+                    }`}
                   >
-                    UI / UX Design
-                  </h2>
-                  <motion.div animate={{ rotate: openSections["additional"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
-                    <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/70" : "text-neutral-700"} />
-                  </motion.div>
-                </button>
-              </Tooltip>
+                    <span
+                      className={`${isDark ? "text-white" : "text-neutral-900"} transition-colors font-bold`}
+                      style={{ fontSize: "clamp(1.2rem, 3vw, 1.8rem)", letterSpacing: "-0.02em" }}
+                    >
+                      UI / UX Design
+                    </span>
+                    <motion.div animate={{ rotate: openSections["additional"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                      <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/75" : "text-neutral-700"} />
+                    </motion.div>
+                  </button>
+                </Tooltip>
+              </h2>
 
               <AnimatePresence initial={false}>
                 {openSections["additional"] && (
@@ -679,10 +725,15 @@ function PortfolioContent() {
         <Contact />
       </main>
 
+      {/* Polite live region for screen reader accordion announcements */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {statusMessage}
+      </div>
+
       {/* Footer */}
       <footer role="contentinfo" className={`border-t py-8 px-4 sm:px-7 relative ${isDark ? "border-white/10" : "border-black/10"}`} style={{ zIndex: 1 }}>
         <div className="max-w-6xl mx-auto flex items-center justify-center">
-          <p className={`${isDark ? "text-white/70" : "text-neutral-700"} text-sm tracking-wider font-medium text-center`}>
+          <p className={`${isDark ? "text-white/75" : "text-neutral-700"} text-sm tracking-wider font-medium text-center`}>
             Len Perez - Product • UX • Designer
           </p>
         </div>
@@ -693,9 +744,11 @@ function PortfolioContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <PortfolioContent />
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <PortfolioContent />
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

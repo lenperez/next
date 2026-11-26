@@ -5,7 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
 
 interface HeroProps {
-  onNavigateToWork?: () => void;
+  onNavigateToWork?: (moveFocus?: boolean) => void;
 }
 
 export function Hero({ onNavigateToWork }: HeroProps = {}) {
@@ -27,8 +27,9 @@ export function Hero({ onNavigateToWork }: HeroProps = {}) {
 
   return (
     <section
+      id="top"
       ref={heroRef}
-      aria-label="Introduction"
+      aria-labelledby="hero-heading"
       className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
     >
       {/* Foreground content with parallax differential planes */}
@@ -44,13 +45,15 @@ export function Hero({ onNavigateToWork }: HeroProps = {}) {
             className={`${isDark ? "text-blue-400" : "text-blue-700"} tracking-[0.35em] uppercase text-xs mb-6 font-semibold transition-colors leading-relaxed sm:leading-normal`}
           >
             <span className="block sm:inline">UX • Product</span>
-            <span className="hidden sm:inline"> • </span>
+            <span className="hidden sm:inline" aria-hidden="true"> • </span>
             <span className="block sm:inline">Design • Thinker</span>
           </motion.p>
         </motion.div>
 
         <motion.div style={{ y: yTitle }}>
           <motion.h1
+            id="hero-heading"
+            tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0, duration: 0.8, ease: "easeOut" }}
@@ -95,10 +98,11 @@ export function Hero({ onNavigateToWork }: HeroProps = {}) {
                 onClick={(e) => {
                   if (onNavigateToWork) {
                     e.preventDefault();
-                    onNavigateToWork();
+                    // Move focus to the Work accordion when activated via keyboard (detail === 0)
+                    onNavigateToWork(e.detail === 0);
                   }
                 }}
-                aria-label="View Work - navigate to featured projects section"
+                aria-label="View Work — jump to featured projects section"
                 className={`group inline-flex items-center text-sm tracking-widest uppercase font-medium transition-all duration-200 px-5 py-2.5 rounded-full border hover:bg-blue-100 hover:text-blue-900 hover:border-blue-900 focus-visible:bg-blue-100 focus-visible:text-blue-900 focus-visible:border-blue-900 focus-visible:ring-2 focus-visible:ring-blue-900/40 focus-visible:outline-none ${
                   isDark
                     ? "text-white/80 border-white/20"

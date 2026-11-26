@@ -4,8 +4,14 @@ export function CoffeeTableBookAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#1a1c23]">
+    <div
+      role="img"
+      aria-label="Animated preview of the hardcover Coffee Table Book editorial layout resting on a walnut table"
+      className="w-full h-full relative overflow-hidden bg-[#1a1c23]"
+    >
       <svg
+        aria-hidden="true"
+        focusable="false"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 1600 1000"
         preserveAspectRatio="xMidYMax slice"

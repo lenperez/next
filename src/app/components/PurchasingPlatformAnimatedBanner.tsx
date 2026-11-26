@@ -4,8 +4,14 @@ export function PurchasingPlatformAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#173d72]">
+    <div
+      role="img"
+      aria-label="Animated preview of the Purchasing Platform eProcurement redesign showing desktop and mobile wireframes over a blueprint grid"
+      className="w-full h-full relative overflow-hidden bg-[#173d72]"
+    >
       <svg
+        aria-hidden="true"
+        focusable="false"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 1200 900"
         preserveAspectRatio="xMidYMin slice"
