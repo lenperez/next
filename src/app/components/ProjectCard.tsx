@@ -778,7 +778,7 @@ export function ProjectCard({
                         aria-expanded={expanded}
                         aria-controls={`process-steps-${project.id}`}
                         aria-label={`${expanded ? "Collapse" : "Expand"} quick overview for ${project.title}`}
-                        className={`text-sm font-semibold flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        className={`text-sm font-normal flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
                           isDark
                             ? "text-blue-400 hover:bg-blue-500/15 hover:text-blue-300"
                             : "text-blue-700 hover:bg-blue-100 hover:text-blue-900"
@@ -801,7 +801,7 @@ export function ProjectCard({
                         type="button"
                         onClick={() => handleOpenModal(triggerRef.current)}
                         aria-label={`Full Story for ${project.title}`}
-                        className={`text-sm font-semibold inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        className={`text-sm font-normal inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-all cursor-pointer ${
                           isDark
                             ? "hover:bg-white/10 text-white/80 hover:text-white"
                             : "hover:bg-black/5 text-neutral-700 hover:text-black"
