@@ -10,6 +10,7 @@ import { Tooltip } from "./components/Tooltip";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { ChevronDown } from "lucide-react";
+import medtronicThumbnail from "../assets/images/medtronic_thumbnail_swapped_1796439077790.jpg";
 
 
 const mainProjects: Project[] = [
@@ -156,7 +157,7 @@ const mainProjects: Project[] = [
     title: "CDK Global",
     subtitle: "CRM Redesign [Customer Details]",
     synopsis:
-      "I lead an update Opportunity Details page in the CRM application to optimize it for workflows to be able to reduce time on task, and increase confidence in our products.",
+      "Spearheaded a workflow-driven overhaul of our CRM's experience through optimizing the Opportunity (Customer) Details experience, eliminating friction across high-frequency tasks to accelerate deal management and reinforce trust in the product.",
     image: "/Thumbnail_CDK_CustomerDetails.jpg",
     comingSoon: true,
     steps: [],
@@ -167,7 +168,7 @@ const mainProjects: Project[] = [
     title: "CDK Global",
     subtitle: "CRM Redesign [Communication Interface]",
     synopsis:
-      "I created an application that would act as the sole method of interfacing with the client, digitally. Tying Text, Email, Phone, Social (video) into one interface that would be used across multiple channels.",
+      "Designed a unified omni-channel communications hub within the CRM, consolidating SMS, email, voice, and video into a single interface to serve as the primary touchpoint across all client-facing workflows.",
     image: "/Thumbnail_CDK_CommunicationInterface.jpg",
     comingSoon: true,
     steps: [],
@@ -290,8 +291,7 @@ const otherProjects: Project[] = [
     title: "Medtronic",
     subtitle: "Insulin Pump Instructional — Flash-Based Interactive App",
     tag: "UI / Interaction Design",
-    image:
-      "/assets/aistudio/Thumbnail_Medtronic.png",
+    image: medtronicThumbnail,
     showStepPlaceholders: true,
     synopsis:
       "Tasked with redesigning the Medtronic Insulin Pump instructional DVD given to all patients receiving the updated Paradigm Insulin Pump — transforming it into a Flash-based interactive application.",
