@@ -1,11 +1,30 @@
-import { useState, useRef, lazy, Suspense } from "react";
-import { m, AnimatePresence, useScroll, useTransform, useReducedMotion } from "motion/react";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
+import { m, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
 
-const ProcessModal = lazy(() => import("./ProcessModal"));
+const loadProcessModal = () => import("./ProcessModal");
+const ProcessModal = lazy(loadProcessModal);
+
+const bannerPreloaders: Record<string, () => Promise<unknown>> = {
+  "purchasing-platform": () => import("./PurchasingPlatformAnimatedBanner"),
+  grainger: () => import("./GraingerAnimatedBanner"),
+  "coffee-table-book": () => import("./CoffeeTableBookAnimatedBanner"),
+  "american-family-insurance": () => import("./AmericanFamilyInsuranceAnimatedBanner"),
+};
+
+const preloadedIds = new Set<string>();
+function preloadCardModal(projectId: string) {
+  if (preloadedIds.has(projectId)) return;
+  preloadedIds.add(projectId);
+  void loadProcessModal();
+  const preloadBanner = bannerPreloaders[projectId];
+  if (preloadBanner) {
+    void preloadBanner();
+  }
+}
 
 export interface ProcessStep {
   label: string;
@@ -44,12 +63,13 @@ export function ProjectCard({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lastActiveTrigger = useRef<HTMLElement | null>(null);
-  const cardRef = useRef<HTMLElement | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const accordionRef = useRef<HTMLDivElement | null>(null);
   const { isDark } = useTheme();
 
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: cardRef,
+    target: headerRef,
     offset: ["start end", "end start"],
   });
 
@@ -59,15 +79,28 @@ export function ProjectCard({
     shouldReduceMotion ? [0, 0] : [-22, 22]
   );
 
+  // Keep collapsed accordion content non-focusable & hidden from assistive tech without unmounting DOM
+  useEffect(() => {
+    const el = accordionRef.current as (HTMLDivElement & { inert: boolean }) | null;
+    if (el && "inert" in el) {
+      el.inert = !expanded;
+    }
+  }, [expanded]);
+
   const handleOpenModal = (trigger: HTMLElement | null) => {
     lastActiveTrigger.current = trigger;
     setModalOpen(true);
   };
 
+  const handlePreload = () => {
+    if (!project.comingSoon) {
+      preloadCardModal(project.id);
+    }
+  };
+
   return (
     <>
       <m.article
-        ref={cardRef}
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
@@ -76,22 +109,24 @@ export function ProjectCard({
           delay: Math.min(index * 0.1, 0.3),
           ease: [0.16, 1, 0.3, 1],
         }}
+        onPointerEnter={handlePreload}
+        onFocus={handlePreload}
         aria-label={`${project.title} - ${project.subtitle}`}
         className="group"
       >
         <div
-          className={`rounded-2xl overflow-hidden border transition-all duration-300 backdrop-blur-md ${
+          className={`rounded-2xl overflow-hidden border transition-colors duration-200 ${
             expanded
               ? isDark
-                ? "border-blue-500/40 bg-black/75"
+                ? "border-blue-500/40 bg-[#0d1017]/95"
                 : "border-blue-600/40 bg-white"
               : isDark
-                ? "border-white/10 bg-black/55 hover:border-white/20 hover:bg-black/65"
+                ? "border-white/10 bg-[#0d1017]/85 hover:border-white/20 hover:bg-[#0d1017]/95"
                 : "border-black/10 bg-white/95 shadow-sm hover:border-black/20 hover:bg-white"
           }`}
         >
           {/* Header */}
-          <div className="flex flex-col md:flex-row gap-0 items-stretch">
+          <div ref={headerRef} className="flex flex-col md:flex-row gap-0 items-stretch">
             {/* Image display / button */}
             {project.comingSoon ? (
               <div className="w-full md:w-2/5 overflow-hidden relative md:self-stretch block p-0 select-none">
@@ -193,19 +228,18 @@ export function ProjectCard({
                         aria-expanded={expanded}
                         aria-controls={`process-steps-${project.id}`}
                         aria-label={`${expanded ? "Collapse" : "Expand"} quick overview for ${project.title}`}
-                        className={`text-sm font-normal flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        className={`text-sm font-normal flex items-center gap-2 px-4 py-2 rounded-full transition-colors cursor-pointer ${
                           isDark
                             ? "text-blue-400 hover:bg-blue-500/15 hover:text-blue-300"
                             : "text-blue-700 hover:bg-blue-100 hover:text-blue-900"
                         }`}
                       >
                         <span>{expanded ? "Collapse" : "Quick Overview"}</span>
-                        <m.div
-                          animate={{ rotate: expanded ? 180 : 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <ChevronDown size={16} aria-hidden="true" />
-                        </m.div>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden="true"
+                          className={`transition-transform duration-300 ease-out ${expanded ? "rotate-180" : "rotate-0"}`}
+                        />
                       </button>
                     </Tooltip>
 
@@ -216,7 +250,7 @@ export function ProjectCard({
                         type="button"
                         onClick={() => handleOpenModal(triggerRef.current)}
                         aria-label={`Full Story for ${project.title}`}
-                        className={`text-sm font-normal inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        className={`text-sm font-normal inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-colors cursor-pointer ${
                           isDark
                             ? "hover:bg-white/10 text-white/80 hover:text-white"
                             : "hover:bg-black/5 text-neutral-700 hover:text-black"
@@ -236,22 +270,21 @@ export function ProjectCard({
             </div>
           </div>
 
-          {/* Inline expanded process steps */}
-          <AnimatePresence>
-            {expanded && (
-              <m.div
-                id={`process-steps-${project.id}`}
-                role="region"
-                aria-label={`Process and approach steps for ${project.title}`}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{
-                  duration: 0.45,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="overflow-hidden"
-              >
+          {/* Inline expanded process steps — CSS Grid 0fr->1fr transition for stutter-free expansion */}
+          {!project.comingSoon && project.steps.length > 0 && (
+            <div
+              id={`process-steps-${project.id}`}
+              ref={accordionRef}
+              role="region"
+              aria-label={`Process and approach steps for ${project.title}`}
+              aria-hidden={!expanded}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                expanded
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="overflow-hidden min-h-0">
                 <div className={`border-t px-3 py-6 sm:px-8 sm:py-8 ${isDark ? "border-white/10" : "border-black/10"}`}>
                   <h4 className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs font-bold tracking-widest uppercase mb-6`}>
                     Process &amp; Approach
@@ -292,9 +325,9 @@ export function ProjectCard({
                     ))}
                   </ol>
                 </div>
-              </m.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </div>
+          )}
         </div>
       </m.article>
 

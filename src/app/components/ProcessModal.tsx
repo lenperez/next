@@ -85,7 +85,6 @@ export default function ProcessModal({
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [hasOverflow, setHasOverflow] = useState(false);
 
   const isLightboxOpen = lightboxIndex !== null;
   const isLightboxOpenRef = useRef(isLightboxOpen);
@@ -130,43 +129,15 @@ export default function ProcessModal({
     );
   }, [imageSteps.length]);
 
-  // Check if content overflows to ensure scrollbar is rendered immediately when not all content is visible
+  // Main Modal lifecycle: scroll lock (with scrollbar-width compensation to prevent background reflow), background #root inertness, initial focus, Tab trap & Escape (WCAG 2.1 Dialog Pattern)
   useEffect(() => {
-    const checkOverflow = () => {
-      if (modalRef.current) {
-        const { scrollHeight, clientHeight } = modalRef.current;
-        setHasOverflow(scrollHeight > clientHeight + 4);
-      }
-    };
-
-    checkOverflow();
-
-    const el = modalRef.current;
-    if (!el) return;
-
-    window.addEventListener("resize", checkOverflow);
-    const t1 = setTimeout(checkOverflow, 80);
-    const t2 = setTimeout(checkOverflow, 300);
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(checkOverflow);
-      observer.observe(el);
-      Array.from(el.children).forEach((child) => observer?.observe(child));
-    }
-
-    return () => {
-      window.removeEventListener("resize", checkOverflow);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      observer?.disconnect();
-    };
-  }, [project]);
-
-  // Main Modal lifecycle: scroll lock, background #root inertness, initial focus, Tab trap & Escape (WCAG 2.1 Dialog Pattern)
-  useEffect(() => {
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const originalOverflow = document.body.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     const rootEl = document.getElementById("root");
     setElementInert(rootEl, true);
@@ -222,6 +193,7 @@ export default function ProcessModal({
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = originalOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
       setElementInert(rootEl, false);
       window.removeEventListener("keydown", handleKeyDown);
       // Restore focus back to the exact triggering element on modal close
@@ -305,57 +277,62 @@ export default function ProcessModal({
 
   return createPortal(
     <>
-      <AnimatePresence>
-        <div
-          ref={modalBackdropRef}
-          className={`fixed inset-0 z-50 backdrop-blur-sm flex items-center justify-center p-0 lg:p-6 ${
-            isDark ? "bg-black/80" : "bg-black/50"
-          }`}
-          onClick={onClose}
+      <m.div
+        ref={modalBackdropRef}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className={`fixed inset-0 z-50 flex items-center justify-center p-0 lg:p-6 ${
+          isDark ? "bg-black/82" : "bg-black/55"
+        }`}
+        onClick={onClose}
+      >
+        <m.div
+          ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`modal-title-${project.id}`}
+          aria-describedby={`modal-synopsis-${project.id}`}
+          tabIndex={0}
+          data-focus-inset="true"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.22,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className={`
+            relative w-full h-[100dvh] max-h-[100dvh] lg:h-auto lg:max-h-[85vh] lg:w-[75vw] lg:max-w-[75vw]
+            overflow-y-auto modal-scrollable rounded-none lg:rounded-2xl border-0 lg:border shadow-2xl flex flex-col
+            ${isDark ? "bg-[#111318] lg:border-white/15 text-white" : "bg-white lg:border-black/15 text-neutral-900"}
+          `}
+          style={{
+            willChange: "transform, opacity",
+            overscrollBehavior: "contain",
+            WebkitOverflowScrolling: "touch",
+          }}
+          onClick={(e) => e.stopPropagation()}
         >
-          <m.div
-            ref={modalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`modal-title-${project.id}`}
-            aria-describedby={`modal-synopsis-${project.id}`}
-            tabIndex={0}
-            data-focus-inset="true"
-            initial={{ opacity: 0, y: 30, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.98 }}
-            transition={{
-              duration: 0.3,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className={`
-              relative w-full h-[100dvh] max-h-[100dvh] lg:h-auto lg:max-h-[85vh] lg:w-[75vw] lg:max-w-[75vw]
-              ${hasOverflow ? "overflow-y-scroll" : "overflow-y-auto"} modal-scrollable rounded-none lg:rounded-2xl border-0 lg:border shadow-2xl flex flex-col
-              ${isDark ? "bg-[#111318] lg:border-white/15 text-white" : "bg-white lg:border-black/15 text-neutral-900"}
-            `}
-            style={{ overscrollBehavior: "contain", WebkitOverflowScrolling: "touch" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Sticky Close button: 0-height container so image flows flush to the top edge */}
-            <div className="sticky top-0 z-30 flex justify-end pointer-events-none h-0 overflow-visible">
-              <div className="p-3 sm:p-4">
-                <Tooltip content="Close (Esc)" position="bottom">
-                  <button
-                    ref={closeBtnRef}
-                    type="button"
-                    onClick={onClose}
-                    aria-label={`Close modal for ${project.title}`}
-                    className={`pointer-events-auto flex items-center justify-center w-10 h-10 rounded-full transition-all shadow-xl backdrop-blur-md border cursor-pointer ${
-                      isDark
-                        ? "bg-[#111318]/85 hover:bg-[#1c202a] text-white border-white/25 focus-visible:ring-2 focus-visible:ring-blue-400"
-                        : "bg-white/90 hover:bg-neutral-100 text-neutral-900 border-black/15 focus-visible:ring-2 focus-visible:ring-blue-600"
-                    }`}
-                  >
-                    <X size={20} aria-hidden="true" />
-                  </button>
-                </Tooltip>
-              </div>
+          {/* Sticky Close button: 0-height container so image flows flush to the top edge */}
+          <div className="sticky top-0 z-30 flex justify-end pointer-events-none h-0 overflow-visible">
+            <div className="p-3 sm:p-4">
+              <Tooltip content="Close (Esc)" position="bottom">
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={onClose}
+                  aria-label={`Close modal for ${project.title}`}
+                  className={`pointer-events-auto flex items-center justify-center w-10 h-10 rounded-full transition-colors shadow-xl border cursor-pointer ${
+                    isDark
+                      ? "bg-[#111318]/92 hover:bg-[#1c202a] text-white border-white/25 focus-visible:ring-2 focus-visible:ring-blue-400"
+                      : "bg-white/95 hover:bg-neutral-100 text-neutral-900 border-black/15 focus-visible:ring-2 focus-visible:ring-blue-600"
+                  }`}
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </Tooltip>
             </div>
+          </div>
 
             {/* Image banner - flows flush to the very top */}
             <div className={`w-full h-56 sm:h-72 lg:h-80 xl:h-96 shrink-0 relative overflow-hidden lg:rounded-t-2xl ${bannerFallbackBg}`}>
@@ -520,8 +497,7 @@ export default function ProcessModal({
               </ol>
             </div>
           </m.div>
-        </div>
-      </AnimatePresence>
+        </m.div>
 
       {/* Lightbox for viewing full-size artifact with full keyboard navigation & focus trap */}
       <AnimatePresence>

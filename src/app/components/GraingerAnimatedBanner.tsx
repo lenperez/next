@@ -37,13 +37,11 @@ export function GraingerAnimatedBanner() {
 
           {/* Deep Drop Shadows for Sheets */}
           <filter id="graingerWireframeShadow" x="-15%" y="-15%" width="130%" height="135%">
-            <feDropShadow dx="-8" dy="16" stdDeviation="20" floodColor="#000000" floodOpacity="0.65" />
-            <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="#000000" floodOpacity="0.3" />
+            <feDropShadow dx="-6" dy="14" stdDeviation="14" floodColor="#000000" floodOpacity="0.6" />
           </filter>
 
           <filter id="graingerHifiShadow" x="-15%" y="-15%" width="130%" height="135%">
-            <feDropShadow dx="12" dy="24" stdDeviation="28" floodColor="#000000" floodOpacity="0.8" />
-            <feDropShadow dx="0" dy="6" stdDeviation="10" floodColor="#000000" floodOpacity="0.4" />
+            <feDropShadow dx="10" dy="20" stdDeviation="18" floodColor="#000000" floodOpacity="0.72" />
           </filter>
 
           {/* Clip Paths */}
@@ -99,14 +97,14 @@ export function GraingerAnimatedBanner() {
         {/* ======================================================== */}
         {/* LAYER 2: LO-FI WIREFRAME SPECIFICATION SHEET (LEFT LAYER) */}
         {/* ======================================================== */}
-        <g transform="translate(80, 100) rotate(-2 380 410)" filter="url(#graingerWireframeShadow)">
+        <g transform="translate(80, 100) rotate(-2 380 410)">
           <m.g
             initial={{ opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.1, ease: transitionCurve }}
           >
             {/* White Paper Sheet */}
-            <rect width="760" height="820" rx="6" fill="#ffffff" stroke="#d1d5db" strokeWidth="1" />
+            <rect width="760" height="820" rx="6" fill="#ffffff" stroke="#d1d5db" strokeWidth="1" filter="url(#graingerWireframeShadow)" />
 
             <g clipPath="url(#graingerWireframeClip)">
               {/* Top Label Ribbon */}
@@ -338,14 +336,14 @@ export function GraingerAnimatedBanner() {
         {/* ======================================================== */}
         {/* LAYER 3: HI-FI PRODUCTION UI COMP (ELEVATED FOREGROUND)  */}
         {/* ======================================================== */}
-        <g transform="translate(670, 90)" filter="url(#graingerHifiShadow)">
+        <g transform="translate(670, 90)">
           <m.g
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.44, delay: 0.28, ease: transitionCurve }}
           >
             {/* Browser Window Frame */}
-            <rect width="860" height="840" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+            <rect width="860" height="840" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" filter="url(#graingerHifiShadow)" />
 
             <g clipPath="url(#graingerHifiClip)">
               {/* Top Grainger Header Bar (Black with Red Logo) */}

@@ -35,13 +35,12 @@ export function PurchasingPlatformAnimatedBanner() {
             <stop offset="100%" stopColor="#122e57" stopOpacity="0" />
           </radialGradient>
           {/* Drop Shadow for Desktop Paper */}
-          <filter id="paperShadow" x="-20%" y="-20%" width="150%" height="150%">
-            <feDropShadow dx="-10" dy="25" stdDeviation="30" floodColor="#000000" floodOpacity="0.75" />
-            <feDropShadow dx="0" dy="8" stdDeviation="12" floodColor="#000000" floodOpacity="0.4" />
+          <filter id="paperShadow" x="-15%" y="-15%" width="135%" height="135%">
+            <feDropShadow dx="-8" dy="18" stdDeviation="16" floodColor="#000000" floodOpacity="0.65" />
           </filter>
           {/* Drop Shadow for Mobile Wireframe */}
-          <filter id="mobileShadow" x="-20%" y="-20%" width="150%" height="150%">
-            <feDropShadow dx="-8" dy="20" stdDeviation="22" floodColor="#000000" floodOpacity="0.7" />
+          <filter id="mobileShadow" x="-15%" y="-15%" width="135%" height="135%">
+            <feDropShadow dx="-6" dy="16" stdDeviation="14" floodColor="#000000" floodOpacity="0.6" />
           </filter>
           {/* Chalk sketch pattern / filter */}
           <filter id="chalkGlow" x="-10%" y="-10%" width="120%" height="120%">
@@ -256,13 +255,14 @@ export function PurchasingPlatformAnimatedBanner() {
 
         {/* LAYER 2: DESKTOP PAPER SHEET & HEADER */}
         {/* Outer static SVG group preserves exact coordinate translation and rotation */}
-        <g transform="translate(180, 20) rotate(-1.2)" filter="url(#paperShadow)">
-          {/* Base Paper Artboard */}
+        <g transform="translate(180, 20) rotate(-1.2)">
+          {/* Base Paper Artboard (shadow applied only to base rect so inner animations don't trigger per-frame blur) */}
           <m.rect
             width="700"
             height="920"
             rx="3"
             fill="#FFFFFF"
+            filter="url(#paperShadow)"
             initial={{ opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.12, ease: transitionCurve }}
@@ -728,14 +728,14 @@ export function PurchasingPlatformAnimatedBanner() {
 
         {/* LAYER 5: MOBILE DEVICE WIREFRAME (FLOATING RIGHT) */}
         {/* Outer static SVG group preserves exact coordinate translation and rotation */}
-        <g transform="translate(745, 60) rotate(1.4)" filter="url(#mobileShadow)">
+        <g transform="translate(745, 60) rotate(1.4)">
           <m.g
             initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.45, ease: transitionCurve }}
           >
             {/* Device Body */}
-            <rect width="240" height="740" rx="14" fill="#FFFFFF" stroke="#e5e7eb" strokeWidth="1.5" />
+            <rect width="240" height="740" rx="14" fill="#FFFFFF" stroke="#e5e7eb" strokeWidth="1.5" filter="url(#mobileShadow)" />
 
             {/* Status Bar */}
             <text x="18" y="22" fontSize="8.5" fontWeight="bold" fill="#111827">

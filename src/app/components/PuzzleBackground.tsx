@@ -64,13 +64,15 @@ export function PuzzleBackground() {
 
   return (
     <div aria-hidden="true" role="presentation">
-      {/* Subtle centered ambient glow */}
+      {/* Subtle centered ambient glow (radial-gradient avoids continuous filter: blur compositing) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
         <div
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none transition-opacity duration-500 ${
-            isDark ? "bg-blue-900/15" : "bg-blue-500/10"
-          }`}
-          style={{ filter: "blur(90px)" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] rounded-full pointer-events-none transition-opacity duration-500"
+          style={{
+            background: isDark
+              ? "radial-gradient(circle, rgba(30, 58, 138, 0.22) 0%, rgba(30, 58, 138, 0.08) 42%, rgba(30, 58, 138, 0) 70%)"
+              : "radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0.05) 42%, rgba(59, 130, 246, 0) 70%)",
+          }}
         />
       </div>
 
