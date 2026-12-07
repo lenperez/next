@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 export function GraingerAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
@@ -62,7 +62,7 @@ export function GraingerAnimatedBanner() {
         </defs>
 
         {/* LAYER 1: BACKGROUND CANVAS & ARCHITECTURAL GRID (0ms - 200ms) */}
-        <motion.rect
+        <m.rect
           width="1600"
           height="1000"
           fill="url(#graingerBgGlow)"
@@ -70,7 +70,7 @@ export function GraingerAnimatedBanner() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
         />
-        <motion.rect
+        <m.rect
           width="1600"
           height="1000"
           fill="url(#graingerNavyAmbient)"
@@ -80,7 +80,7 @@ export function GraingerAnimatedBanner() {
         />
 
         {/* SUBTLE ARCHITECTURAL GRID BACKGROUND */}
-        <motion.g
+        <m.g
           stroke="#ffffff"
           strokeWidth="1"
           initial={{ opacity: 0 }}
@@ -94,13 +94,13 @@ export function GraingerAnimatedBanner() {
           <line x1="400" y1="0" x2="400" y2="1000" />
           <line x1="800" y1="0" x2="800" y2="1000" />
           <line x1="1200" y1="0" x2="1200" y2="1000" />
-        </motion.g>
+        </m.g>
 
         {/* ======================================================== */}
         {/* LAYER 2: LO-FI WIREFRAME SPECIFICATION SHEET (LEFT LAYER) */}
         {/* ======================================================== */}
         <g transform="translate(80, 100) rotate(-2 380 410)" filter="url(#graingerWireframeShadow)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.1, ease: transitionCurve }}
@@ -139,7 +139,7 @@ export function GraingerAnimatedBanner() {
                 </g>
 
                 {/* Staggered Wireframe Details */}
-                <motion.g
+                <m.g
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.38, delay: 0.22, ease: transitionCurve }}
@@ -329,17 +329,17 @@ export function GraingerAnimatedBanner() {
                       <text x="377" y="30" fontSize="10.5" fill="#334155">Company Name</text>
                     </g>
                   </g>
-                </motion.g>
+                </m.g>
               </g>
             </g>
-          </motion.g>
+          </m.g>
         </g>
 
         {/* ======================================================== */}
         {/* LAYER 3: HI-FI PRODUCTION UI COMP (ELEVATED FOREGROUND)  */}
         {/* ======================================================== */}
         <g transform="translate(670, 90)" filter="url(#graingerHifiShadow)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.44, delay: 0.28, ease: transitionCurve }}
@@ -419,7 +419,7 @@ export function GraingerAnimatedBanner() {
                 {/* LEFT SIDEBAR (Staggered Animation)             */}
                 {/* ============================================== */}
                 <g transform="translate(20, 18)">
-                  <motion.g
+                  <m.g
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.36, delay: 0.38, ease: transitionCurve }}
@@ -536,14 +536,14 @@ export function GraingerAnimatedBanner() {
                       <text x="0" y="40" fill="#78716c">+1 (888) 888 - 8888</text>
                     </g>
                   </g>
-                </motion.g>
+                </m.g>
               </g>
 
                 {/* ============================================== */}
                 {/* MAIN CONTENT: CATALOG GROUPINGS               */}
                 {/* ============================================== */}
                 <g transform="translate(225, 18)">
-                  <motion.g
+                  <m.g
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.38, delay: 0.44, ease: transitionCurve }}
@@ -707,11 +707,11 @@ export function GraingerAnimatedBanner() {
                       </g>
                     </g>
                   </g>
-                </motion.g>
+                </m.g>
               </g>
               </g>
             </g>
-          </motion.g>
+          </m.g>
         </g>
       </svg>
     </div>

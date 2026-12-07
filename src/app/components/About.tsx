@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Layers, Users, BarChart2, Lightbulb } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { ImageWithFallback } from "./ImageWithFallback";
@@ -48,7 +48,7 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-heading" className="py-28 px-4 sm:px-7 relative scroll-mt-24" style={{ zIndex: 1 }}>
       <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "200px 0px" }}
@@ -94,7 +94,7 @@ export function About() {
 
           <div className="grid grid-cols-2 gap-4" role="list">
             {skills.map((skill, i) => (
-              <motion.div
+              <m.div
                 key={skill.label}
                 role="listitem"
                 initial={{ opacity: 0, y: 20 }}
@@ -114,10 +114,10 @@ export function About() {
                 <p className={`${isDark ? "text-white/75" : "text-neutral-700"} text-xs leading-relaxed transition-colors`}>
                   {skill.desc}
                 </p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

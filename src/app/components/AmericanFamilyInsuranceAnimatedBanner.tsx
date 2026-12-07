@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 export function AmericanFamilyInsuranceAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
@@ -93,7 +93,7 @@ export function AmericanFamilyInsuranceAnimatedBanner() {
         </defs>
 
         {/* 1. BACKGROUND & AMBIENT ATMOSPHERE (0ms - 250ms) */}
-        <motion.g
+        <m.g
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
@@ -115,21 +115,21 @@ export function AmericanFamilyInsuranceAnimatedBanner() {
             <line x1="1100" y1="0" x2="1100" y2="1000" />
             <line x1="1400" y1="0" x2="1400" y2="1000" />
           </g>
-        </motion.g>
+        </m.g>
 
         {/* 2. AMBIENT & CONTACT DROP SHADOWS (100ms - 450ms) */}
-        <motion.g
+        <m.g
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
         >
           <ellipse cx="800" cy="880" rx="640" ry="48" fill="#000000" opacity="0.75" filter="url(#afi_anim_groundShadow)" />
           <ellipse cx="800" cy="860" rx="570" ry="18" fill="#000000" opacity="0.95" filter="url(#afi_anim_contactShadow)" />
-        </motion.g>
+        </m.g>
 
         {/* 3. LAPTOP DISPLAY CHASSIS & BEZEL (180ms - 650ms) */}
         <g filter="url(#afi_anim_laptopShadow)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.18, ease: transitionCurve }}
@@ -169,11 +169,11 @@ export function AmericanFamilyInsuranceAnimatedBanner() {
                 AMERICAN FAMILY INSURANCE
               </text>
             </g>
-          </motion.g>
+          </m.g>
         </g>
 
         {/* 5. LAPTOP HINGE & UNIBODY CHASSIS BASE (120ms - 550ms) */}
-        <motion.g
+        <m.g
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.44, delay: 0.12, ease: transitionCurve }}
@@ -204,7 +204,7 @@ export function AmericanFamilyInsuranceAnimatedBanner() {
 
             <line x1="192" y1="862" x2="1408" y2="862" stroke="#08090d" strokeWidth="1.2" />
           </g>
-        </motion.g>
+        </m.g>
       </svg>
     </div>
   );

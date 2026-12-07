@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 export function PurchasingPlatformAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
@@ -54,7 +54,7 @@ export function PurchasingPlatformAnimatedBanner() {
         </defs>
 
         {/* LAYER 1: BACKGROUND CANVAS & CHALKBOARD UX DIAGRAMS (0ms - 250ms) */}
-        <motion.g
+        <m.g
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
@@ -252,13 +252,13 @@ export function PurchasingPlatformAnimatedBanner() {
               </g>
             </g>
           </g>
-        </motion.g>
+        </m.g>
 
         {/* LAYER 2: DESKTOP PAPER SHEET & HEADER */}
         {/* Outer static SVG group preserves exact coordinate translation and rotation */}
         <g transform="translate(180, 20) rotate(-1.2)" filter="url(#paperShadow)">
           {/* Base Paper Artboard */}
-          <motion.rect
+          <m.rect
             width="700"
             height="920"
             rx="3"
@@ -270,7 +270,7 @@ export function PurchasingPlatformAnimatedBanner() {
 
           {/* Top Header Bar */}
           <g transform="translate(25, 20)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.2, ease: transitionCurve }}
@@ -291,12 +291,12 @@ export function PurchasingPlatformAnimatedBanner() {
               <path d="M 558,28 C 558,22 574,22 574,28" fill="none" stroke="#9ca3af" strokeWidth="1.5" />
               <rect x="588" y="10" width="16" height="14" rx="2" fill="none" stroke="#9ca3af" strokeWidth="1.5" />
               <path d="M 592,10 L 592,7 C 592,5 600,5 600,7 L 600,10" fill="none" stroke="#9ca3af" strokeWidth="1.5" />
-            </motion.g>
+            </m.g>
           </g>
 
           {/* Breadcrumbs */}
           <g transform="translate(25, 68)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.24 }}
@@ -304,12 +304,12 @@ export function PurchasingPlatformAnimatedBanner() {
               <text fontSize="10" fill="#6b7280" fontWeight="500">
                 Home &gt; Appliances &gt; Kitchen
               </text>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* LAYER 3: PRODUCT HERO BOX & CTA */}
           <g transform="translate(25, 90)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.28, ease: transitionCurve }}
@@ -385,12 +385,12 @@ export function PurchasingPlatformAnimatedBanner() {
                   </g>
                 </g>
               </g>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* LAYER 4: PRODUCT DETAILS SPECIFICATIONS TABLE */}
           <g transform="translate(25, 305)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.35, ease: transitionCurve }}
@@ -453,12 +453,12 @@ export function PurchasingPlatformAnimatedBanner() {
               <text x="497" y="102" fontSize="9" fill="#6b7280">
                 WFG320M0MB
               </text>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* VENDOR INFORMATION TABLE */}
           <g transform="translate(25, 430)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.38, ease: transitionCurve }}
@@ -481,12 +481,12 @@ export function PurchasingPlatformAnimatedBanner() {
               <text x="215" y="64" fontSize="9" fill="#6b7280">
                 In Stock · Shipped via Freight in 2-3 Business Days
               </text>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* FREQUENTLY BOUGHT TOGETHER CARDS */}
           <g transform="translate(25, 520)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.42, ease: transitionCurve }}
@@ -572,12 +572,12 @@ export function PurchasingPlatformAnimatedBanner() {
                   </text>
                 </g>
               </g>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* SERVICES AND CAROUSEL ROWS */}
           <g transform="translate(25, 675)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.46, ease: transitionCurve }}
@@ -646,12 +646,12 @@ export function PurchasingPlatformAnimatedBanner() {
                   </text>
                 </g>
               </g>
-            </motion.g>
+            </m.g>
           </g>
 
           {/* SIMILAR PRODUCTS CAROUSEL ROW */}
           <g transform="translate(25, 795)">
-            <motion.g
+            <m.g
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.5, ease: transitionCurve }}
@@ -722,14 +722,14 @@ export function PurchasingPlatformAnimatedBanner() {
                   </text>
                 </g>
               </g>
-            </motion.g>
+            </m.g>
           </g>
         </g>
 
         {/* LAYER 5: MOBILE DEVICE WIREFRAME (FLOATING RIGHT) */}
         {/* Outer static SVG group preserves exact coordinate translation and rotation */}
         <g transform="translate(745, 60) rotate(1.4)" filter="url(#mobileShadow)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.45, ease: transitionCurve }}
@@ -862,7 +862,7 @@ export function PurchasingPlatformAnimatedBanner() {
               </text>
               <path d="M 210,30 L 216,36 L 210,42" fill="none" stroke="#FFFFFF" strokeWidth="2" />
             </g>
-          </motion.g>
+          </m.g>
         </g>
       </svg>
     </div>

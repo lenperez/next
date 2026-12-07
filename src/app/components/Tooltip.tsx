@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useId, ReactElement } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { useTheme } from "../context/ThemeContext";
 
 export interface TooltipProps {
@@ -244,7 +244,7 @@ export function Tooltip({
                       : "translate(0, -50%)",
                 }}
               >
-                <motion.div
+                <m.div
                   id={tooltipId}
                   role="tooltip"
                   initial={{
@@ -266,7 +266,7 @@ export function Tooltip({
                   >
                     {content}
                   </div>
-                </motion.div>
+                </m.div>
               </div>
             )}
           </AnimatePresence>,

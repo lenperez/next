@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { Menu, X, Briefcase, User, Mail, FileText, Sun, Moon, ExternalLink } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
@@ -103,11 +103,11 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
         Skip to main content
       </a>
 
-      <motion.nav
+      <m.nav
         aria-label="Main Navigation"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, delay: 1.0 }}
+        transition={{ duration: 0.35, delay: 0.1 }}
         className={`w-full transition-all duration-300 ${
           scrolled
             ? isDark
@@ -117,10 +117,10 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
         }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-7 h-16 flex items-center justify-between">
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
+          <m.div
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 1.36, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
           >
             <Tooltip content="Return to top" position="bottom">
               <a
@@ -150,15 +150,15 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                 <span>Len Perez</span>
               </a>
             </Tooltip>
-          </motion.div>
+          </m.div>
 
           {/* Desktop links, Resume & Theme Switcher (fading in from right to left) */}
           <div className="hidden md:flex items-center gap-3">
             {/* Unified Segmented Control for Navigation Links — stroke brought back permanently */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 1.16, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               role="group"
               aria-label="Portfolio navigation"
               onMouseLeave={() => setHoveredIndex(null)}
@@ -172,13 +172,13 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   const showDivider = idx < links.length - 1;
                   const hideDivider = hoveredIndex !== null;
                   // Right-to-left delay calculation: Contact (idx 2) -> About (idx 1) -> Work (idx 0)
-                  const linkDelay = 1.16 + (links.length - 1 - idx) * 0.06;
+                  const linkDelay = 0.22 + (links.length - 1 - idx) * 0.05;
                   return (
-                    <motion.li
+                    <m.li
                       key={l.href}
-                      initial={{ opacity: 0, y: -12 }}
+                      initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: linkDelay, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.4, delay: linkDelay, ease: [0.16, 1, 0.3, 1] }}
                       className="h-full flex items-center"
                     >
                       <Tooltip content={`Navigate to ${l.label}`} position="bottom">
@@ -213,17 +213,17 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                           } ${hideDivider ? "opacity-0" : "opacity-100"}`}
                         />
                       )}
-                    </motion.li>
+                    </m.li>
                   );
                 })}
               </ul>
-            </motion.div>
+            </m.div>
 
             {/* Standalone Résumé Action Button with open new window icon on rollover */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 1.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             >
               <Tooltip content="View résumé (PDF in new tab)" position="bottom">
                 <a
@@ -244,13 +244,13 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   </span>
                 </a>
               </Tooltip>
-            </motion.div>
+            </m.div>
 
             {/* Theme Toggle Button (stroke brought back on hover) */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 1.00, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
               <Tooltip content={isDark ? "Switch to light theme" : "Switch to dark theme"} position="bottom">
                 <button
@@ -271,15 +271,15 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   )}
                 </button>
               </Tooltip>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Mobile menu controls (right to left: menu hamburger button first, then theme toggle) */}
           <div className="flex md:hidden items-center gap-2">
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 1.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             >
               <Tooltip content={isDark ? "Switch to light theme" : "Switch to dark theme"} position="bottom">
                 <button
@@ -300,12 +300,12 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   )}
                 </button>
               </Tooltip>
-            </motion.div>
+            </m.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 1.00, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
               <Tooltip content={menuOpen ? "Close navigation menu" : "Open navigation menu"} position="bottom">
                 <button
@@ -328,14 +328,14 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   )}
                 </button>
               </Tooltip>
-            </motion.div>
+            </m.div>
           </div>
         </div>
 
         {/* Mobile Navigation Dropdown */}
         <AnimatePresence>
           {menuOpen && (
-            <motion.div
+            <m.div
               id="mobile-navigation-menu"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -406,10 +406,10 @@ export function Nav({ onNavigateToWork }: NavProps = {}) {
                   </a>
                 </Tooltip>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.nav>
+      </m.nav>
     </header>
   );
 }

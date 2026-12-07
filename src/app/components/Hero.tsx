@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
+import { m, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { ArrowDown } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
@@ -33,63 +33,63 @@ export function Hero({ onNavigateToWork }: HeroProps = {}) {
       className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
     >
       {/* Foreground content with parallax differential planes */}
-      <motion.div
+      <m.div
         style={{ opacity: opacityHero }}
         className="relative z-10 text-center px-4 sm:px-7 max-w-4xl mx-auto will-change-transform"
       >
-        <motion.div style={{ y: yKicker }}>
-          <motion.p
-            initial={{ opacity: 0, y: -12 }}
+        <m.div style={{ y: yKicker }}>
+          <m.p
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.12, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className={`${isDark ? "text-blue-400" : "text-blue-700"} tracking-[0.35em] uppercase text-xs mb-6 font-semibold transition-colors leading-relaxed sm:leading-normal`}
           >
             <span className="block sm:inline">UX • Product</span>
             <span className="hidden sm:inline" aria-hidden="true"> • </span>
             <span className="block sm:inline">Design • Thinker</span>
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
 
-        <motion.div style={{ y: yTitle }}>
-          <motion.h1
+        <m.div style={{ y: yTitle }}>
+          <m.h1
             id="hero-heading"
             tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0, duration: 0.8, ease: "easeOut" }}
+            transition={{ delay: 0, duration: 0.45, ease: "easeOut" }}
             className={`${isDark ? "text-white" : "text-neutral-900"} leading-none mb-6 transition-colors`}
             style={{ fontSize: "clamp(3.5rem, 10vw, 7rem)", fontWeight: 700, letterSpacing: "-0.03em" }}
           >
             Pieces
-          </motion.h1>
-        </motion.div>
+          </m.h1>
+        </m.div>
 
-        <motion.div style={{ y: yDivider }}>
-          <motion.div
-            initial={{ opacity: 0, y: -12, scaleX: 0 }}
+        <m.div style={{ y: yDivider }}>
+          <m.div
+            initial={{ opacity: 0, y: -8, scaleX: 0 }}
             animate={{ opacity: 1, y: 0, scaleX: 1 }}
-            transition={{ delay: 1.08, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.2, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             aria-hidden="true"
             className="h-px w-24 bg-gradient-to-r from-transparent via-blue-500 to-transparent mx-auto mb-6"
           />
-        </motion.div>
+        </m.div>
 
-        <motion.div style={{ y: yParagraph }}>
-          <motion.p
-            initial={{ opacity: 0, y: -12 }}
+        <m.div style={{ y: yParagraph }}>
+          <m.p
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.16, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.26, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className={`${isDark ? "text-white/80" : "text-neutral-700"} text-lg leading-relaxed max-w-xl mx-auto transition-colors`}
           >
             Some of the work of Len Perez, spanning: user research, visual / interaction / ux / product design, and high-fidelity product experiences.
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
 
-        <motion.div style={{ y: yCta }}>
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
+        <m.div style={{ y: yCta }}>
+          <m.div
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.24, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.34, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mt-12"
           >
             <Tooltip content="Explore featured case studies and work" position="top">
@@ -117,9 +117,9 @@ export function Hero({ onNavigateToWork }: HeroProps = {}) {
                 </span>
               </a>
             </Tooltip>
-          </motion.div>
-        </motion.div>
-      </motion.div>
+          </m.div>
+        </m.div>
+      </m.div>
     </section>
   );
 }

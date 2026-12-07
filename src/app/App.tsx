@@ -8,7 +8,7 @@ import { PuzzleBackground } from "./components/PuzzleBackground";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { Tooltip } from "./components/Tooltip";
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, MotionConfig } from "motion/react";
+import { m, AnimatePresence, MotionConfig, LazyMotion, domAnimation } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import medtronicThumbnail from "../assets/images/medtronic_thumbnail_swapped_1796439077790.jpg";
 
@@ -587,7 +587,7 @@ function PortfolioContent() {
           <div className="max-w-6xl mx-auto flex flex-col gap-4 relative z-10">
 
             {/* Case Studies panel */}
-            <motion.div
+            <m.div
               ref={caseStudiesRef}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -622,16 +622,16 @@ function PortfolioContent() {
                     >
                       Case Studies
                     </span>
-                    <motion.div animate={{ rotate: openSections["case-studies"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                    <m.div animate={{ rotate: openSections["case-studies"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
                       <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/75" : "text-neutral-700"} />
-                    </motion.div>
+                    </m.div>
                   </button>
                 </Tooltip>
               </h2>
 
               <AnimatePresence initial={false}>
                 {openSections["case-studies"] && (
-                  <motion.div
+                  <m.div
                     id="panel-case-studies"
                     role="region"
                     aria-labelledby="accordion-case-studies"
@@ -646,13 +646,13 @@ function PortfolioContent() {
                         <ProjectCard key={project.id} project={project} index={i} />
                       ))}
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </m.div>
 
             {/* UI / UX Design panel */}
-            <motion.div
+            <m.div
               ref={additionalRef}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -687,16 +687,16 @@ function PortfolioContent() {
                     >
                       UI / UX Design
                     </span>
-                    <motion.div animate={{ rotate: openSections["additional"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
+                    <m.div animate={{ rotate: openSections["additional"] ? 180 : 0 }} transition={ACCORDION_TRANSITION}>
                       <ChevronDown size={22} aria-hidden="true" className={isDark ? "text-white/75" : "text-neutral-700"} />
-                    </motion.div>
+                    </m.div>
                   </button>
                 </Tooltip>
               </h2>
 
               <AnimatePresence initial={false}>
                 {openSections["additional"] && (
-                  <motion.div
+                  <m.div
                     id="panel-additional"
                     role="region"
                     aria-labelledby="accordion-additional"
@@ -713,10 +713,10 @@ function PortfolioContent() {
                           <ProjectCard key={project.id} project={project} index={i} />
                         ))}
                     </div>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </m.div>
 
           </div>
         </section>
@@ -744,11 +744,13 @@ function PortfolioContent() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <PortfolioContent />
-      </ThemeProvider>
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <PortfolioContent />
+        </ThemeProvider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

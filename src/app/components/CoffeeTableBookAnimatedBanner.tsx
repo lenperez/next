@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 export function CoffeeTableBookAnimatedBanner() {
   const transitionCurve = [0.16, 1, 0.3, 1] as const;
@@ -180,7 +180,7 @@ export function CoffeeTableBookAnimatedBanner() {
         {/* ======================================================== */}
         {/* 1. LIVING ROOM BACKGROUND (ATMOSPHERE & DEPTH OF FIELD)  */}
         {/* ======================================================== */}
-        <motion.g
+        <m.g
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.38, ease: "easeOut" }}
@@ -278,13 +278,13 @@ export function CoffeeTableBookAnimatedBanner() {
               <ellipse cx="100" cy="90" rx="40" ry="55" fill="#3f6a36" />
             </g>
           </g>
-        </motion.g>
+        </m.g>
 
         {/* ======================================================== */}
         {/* 2. SCANDINAVIAN AREA RUG UNDER COFFEE TABLE              */}
         {/* ======================================================== */}
         <g transform="translate(140, 420)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.44, delay: 0.1, ease: transitionCurve }}
@@ -308,7 +308,7 @@ export function CoffeeTableBookAnimatedBanner() {
             </g>
             {/* Fringed Border Accent */}
             <rect x="14" y="14" width="1292" height="512" rx="26" fill="none" stroke="#cec6b8" strokeWidth="1.5" strokeDasharray="8,4" />
-          </motion.g>
+          </m.g>
         </g>
 
         {/* ======================================================== */}
@@ -316,7 +316,7 @@ export function CoffeeTableBookAnimatedBanner() {
         {/* ======================================================== */}
         {/* Tapered Wooden Legs with Brass Ferrules */}
         <g transform="translate(180, 480)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.44, delay: 0.14, ease: transitionCurve }}
@@ -336,12 +336,12 @@ export function CoffeeTableBookAnimatedBanner() {
             {/* Front Right Leg */}
             <polygon points="1100,180 1130,380 1108,380 1078,180" fill="#2c170d" />
             <rect x="1108" y="360" width="22" height="20" fill="#cbb06d" />
-          </motion.g>
+          </m.g>
         </g>
 
         {/* Coffee Table Top Structure */}
         <g transform="translate(170, 470)" filter="url(#ctb_tableShadow)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.46, delay: 0.16, ease: transitionCurve }}
@@ -370,7 +370,7 @@ export function CoffeeTableBookAnimatedBanner() {
             {/* Soft Satin Varnish Diagonal Sheen */}
             <polygon points="60,0 380,0 220,416 0,416" fill="#ffffff" opacity="0.04" />
             <polygon points="460,0 720,0 520,416 300,416" fill="#ffffff" opacity="0.02" />
-          </motion.g>
+          </m.g>
         </g>
 
         {/* ======================================================== */}
@@ -378,7 +378,7 @@ export function CoffeeTableBookAnimatedBanner() {
         {/* ======================================================== */}
         {/* Sleek Brushed Brass Tray in Upper Center-Right of Table */}
         <g transform="translate(740, 500)" opacity="0.88">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.32, ease: transitionCurve }}
@@ -389,7 +389,7 @@ export function CoffeeTableBookAnimatedBanner() {
             {/* Small Minimalist Ceramic Candle / Incense Holder */}
             <circle cx="60" cy="23" r="10" fill="#f4eee4" stroke="#dfd6c6" strokeWidth="1" />
             <circle cx="60" cy="23" r="3" fill="#3a3028" />
-          </motion.g>
+          </m.g>
         </g>
 
         {/* ======================================================== */}
@@ -397,7 +397,7 @@ export function CoffeeTableBookAnimatedBanner() {
         {/* ======================================================== */}
         {/* Positioned prominently on the left side of the coffee table */}
         <g transform="translate(230, 510)" filter="url(#ctb_bookShadowOnTable)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.24, ease: transitionCurve }}
@@ -530,7 +530,7 @@ export function CoffeeTableBookAnimatedBanner() {
             {/* Subtle Diagonal Silk/Linen Finish Wash */}
             <path d="M 30,0 L 240,0 L 0,240 L 0,30 Z" fill="#ffffff" opacity="0.025" />
             <path d="M 320,0 L 700,0 L 700,160 L 160,341 L 60,341 Z" fill="#ffffff" opacity="0.02" />
-          </motion.g>
+          </m.g>
         </g>
 
         {/* ======================================================== */}
@@ -538,7 +538,7 @@ export function CoffeeTableBookAnimatedBanner() {
         {/* ======================================================== */}
         {/* Placed to the right of the book on the walnut table */}
         <g transform="translate(1030, 560)">
-          <motion.g
+          <m.g
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.46, delay: 0.32, ease: transitionCurve }}
@@ -598,7 +598,7 @@ export function CoffeeTableBookAnimatedBanner() {
             </g>
 
             {/* 6E. Realistic Rising Steam Whisps Above Hot Coffee */}
-            <motion.g
+            <m.g
               filter="url(#ctb_steamGlow)"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -610,11 +610,11 @@ export function CoffeeTableBookAnimatedBanner() {
               <path d="M 142,72 Q 155,35 138,0 T 150,-45" stroke="url(#ctb_steamGrad)" strokeWidth="6.5" fill="none" strokeLinecap="round" />
               {/* Right Steam Curl */}
               <path d="M 158,76 Q 175,45 155,15 T 165,-25" stroke="url(#ctb_steamGrad)" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-            </motion.g>
+            </m.g>
 
             {/* Warm Reflection on Saucer Rim from Window */}
             <path d="M 85,160 Q 140,190 195,160" stroke="#ffffff" strokeWidth="1.5" fill="none" opacity="0.7" />
-          </motion.g>
+          </m.g>
         </g>
       </svg>
     </div>

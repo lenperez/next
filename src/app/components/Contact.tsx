@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Mail, ExternalLink } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { Tooltip } from "./Tooltip";
@@ -9,15 +9,15 @@ export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="py-28 px-4 sm:px-7 relative scroll-mt-24" style={{ zIndex: 1 }}>
       <div className="max-w-4xl mx-auto relative z-10 text-center">
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "200px 0px" }}
           className={`${isDark ? "text-blue-400" : "text-blue-700"} tracking-[0.3em] uppercase text-xs mb-4 font-semibold transition-colors`}
         >
           Get in Touch
-        </motion.p>
-        <motion.h2
+        </m.p>
+        <m.h2
           id="contact-heading"
           tabIndex={-1}
           initial={{ opacity: 0, y: 20 }}
@@ -28,8 +28,8 @@ export function Contact() {
           style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 700, letterSpacing: "-0.03em" }}
         >
           Let's build something together.
-        </motion.h2>
-        <motion.p
+        </m.h2>
+        <m.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "200px 0px" }}
@@ -37,9 +37,9 @@ export function Contact() {
           className={`${isDark ? "text-white/80" : "text-neutral-700"} max-w-md mx-auto mb-12 leading-relaxed transition-colors`}
         >
           Whether you have a project in mind or just want to connect, I'd love to hear from you.
-        </motion.p>
+        </m.p>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "200px 0px" }}
@@ -59,7 +59,7 @@ export function Contact() {
               <ExternalLink size={15} aria-hidden="true" className="opacity-75" />
             </a>
           </Tooltip>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
