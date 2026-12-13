@@ -27,11 +27,18 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
     allowedHosts: true,
+    hmr: false,
+    watch: {
+      ignored: ['**/public/**', '**/_vti_pvt/**', '**/dist/**'],
+    },
   },
   assetsInclude: ['**/*.svg', '**/*.csv'],
   build: {
